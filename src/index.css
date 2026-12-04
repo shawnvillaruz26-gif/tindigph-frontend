@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --bg-main: #e2e8f0;
+  --bg-sidebar: #d8e0e8;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #0d9488;
+  --accent-soft: rgba(13, 148, 136, 0.12);
+  --shadow-light: #ffffff;
+  --shadow-dark: #b8c2cc;
+  --border-subtle: rgba(255, 255, 255, 0.6);
+}
+
+.dark {
+  --bg-main: #212121;
+  --bg-sidebar: #1a1a1a;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --shadow-light: #2c2c2c;
+  --shadow-dark: #121212;
+  --border-subtle: rgba(255, 255, 255, 0.04);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Neumorphic Surfaces */
+.neu-sidebar {
+  background-color: var(--bg-sidebar);
+  box-shadow: 6px 0 16px var(--shadow-dark);
+}
+
+.neu-card {
+  background-color: var(--bg-main);
+  border-radius: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
+  transition: all 0.2s ease;
+}
+
+.neu-btn {
+  background-color: var(--bg-main);
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+  transition: all 0.15s ease;
+}
+
+.neu-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+}
+
+.neu-btn:active:not(:disabled),
+.neu-btn-active {
+  box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+  transform: translateY(0);
+}
+
+.neu-inset {
+  background-color: var(--bg-main);
+  border-radius: 1rem;
+  box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  border: 1px solid transparent;
+}
+
+.neu-inset:focus-within {
+  border-color: var(--accent);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out forwards;
+}
