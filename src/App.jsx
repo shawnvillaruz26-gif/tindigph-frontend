@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Shield,
   ShieldCheck,
@@ -25,10 +25,18 @@ import {
   Phone,
   Loader2,
   PlayCircle,
+  LogOut,
+  BookOpen,
+  Compass,
+  MessageSquareHeart,
+  RefreshCw,
+  Sparkles,
 } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const CURRENT_YEAR = new Date().getFullYear();
+/* Quick Exit target: a neutral page. replace() keeps this site out of the Back-button history. */
+const QUICK_EXIT_URL = "https://www.google.com/search?q=weather+today";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: one place for repeated class strings (DRY)           */
@@ -81,12 +89,15 @@ const PATH_DATA = {
     promptLabel:
       "Now that we understand a little more of what you’ve been carrying, how is your heart doing right now?",
     placeholder: "Share your unfiltered truth on our Freedom Wall...",
+    prompts: ["Today I felt…", "I wish someone knew…", "Something that helped me was…"],
   },
   changer: {
     label: "I am a bully",
     headline: "Admitting that takes real honesty—and it means you’re already ready to grow.",
     intro:
       "Sometimes hurting others comes from our own pain, anger, pressure to fit in, or not realizing how deeply our words stick. A past mistake doesn't have to define who you become next. This isn't a place to shame you; it’s a space to understand why it happens, learn how to make things right, and choose a better way forward.",
+    // Previously this path showed bystander steps ("use a distraction", "refuse to be an audience").
+    // These are written for the person who did the hurting.
     steps: [
       {
         title: "Stop the behavior",
@@ -112,6 +123,7 @@ const PATH_DATA = {
     promptLabel:
       "Now that you understand how much bullying hurts, what steps do you want to take to treat others—and yourself—with more kindness?",
     placeholder: "Share your honest reflection on our Freedom Wall...",
+    prompts: ["I realized that…", "Next time, I will…", "I want to make it right by…"],
   },
 };
 
@@ -127,6 +139,36 @@ const BULLYING_TYPES = [
   { title: "Verbal Bullying", icon: MessageCircle, desc: "Name-calling, insults, teasing, or making cruel jokes at someone’s expense." },
   { title: "Social Bullying", icon: UserMinus, desc: "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others." },
   { title: "Cyberbullying", icon: Smartphone, desc: "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats." },
+];
+
+const HOW_IT_WORKS = [
+  {
+    icon: BookOpen,
+    title: "Understand",
+    desc: "Learn what bullying looks like and how it quietly affects people.",
+  },
+  {
+    icon: Compass,
+    title: "Get guidance",
+    desc: "Choose your path and get practical, judgment-free next steps.",
+  },
+  {
+    icon: MessageSquareHeart,
+    title: "Share anonymously",
+    desc: "Post a reflection to the Freedom Wall. AI checks it for safety first.",
+  },
+];
+
+const JOURNEY_STEPS = [
+  { key: "gate", label: "Understand" },
+  { key: "persona", label: "Your path" },
+  { key: "action", label: "Take action" },
+];
+
+const WALL_FILTERS = [
+  { key: "all", label: "All stories" },
+  { key: "survivor", label: "Survivors" },
+  { key: "changer", label: "Choosing to Be Better" },
 ];
 
 const TRUST_BADGES = [
@@ -210,19 +252,44 @@ export default function App() {
   const [wallPosts, setWallPosts] = useState([]);
   const [wallLoading, setWallLoading] = useState(true);
   const [activeSection, setActiveSection] = useState("top");
+  const [wallError, setWallError] = useState(false);
+  const [wallFilter, setWallFilter] = useState("all");
+  const reflectionRef = useRef(null);
 
   const fetchWall = async () => {
+    setWallError(false);
     try {
       const res = await fetch(`${API_URL}/api/stats`);
-      if (res.ok) {
-        const data = await res.json();
-        setWallPosts(Array.isArray(data.wall) ? data.wall : []);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setWallPosts(Array.isArray(data.wall) ? data.wall : []);
     } catch {
-      // Non-blocking
+      setWallError(true);
     } finally {
       setWallLoading(false);
     }
+  };
+
+  const retryWall = () => {
+    setWallLoading(true);
+    fetchWall();
+  };
+
+  const quickExit = () => {
+    window.location.replace(QUICK_EXIT_URL);
+  };
+
+  const addPrompt = (prompt) => {
+    setReflection((prev) => {
+      const base = prev.trimEnd();
+      return (base ? `${base} ${prompt} ` : `${prompt} `).slice(0, 1000);
+    });
+    requestAnimationFrame(() => {
+      const el = reflectionRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
   };
 
   useEffect(() => {
@@ -342,6 +409,17 @@ export default function App() {
   };
 
   const activeConfig = persona ? PATH_DATA[persona] : null;
+  const journeyIndex = JOURNEY_STEPS.findIndex((s) => s.key === step);
+
+  const wallCounts = {
+    all: wallPosts.length,
+    survivor: wallPosts.filter((p) => p.persona !== "changer").length,
+    changer: wallPosts.filter((p) => p.persona === "changer").length,
+  };
+  const visiblePosts =
+    wallFilter === "all"
+      ? wallPosts
+      : wallPosts.filter((p) => (wallFilter === "changer" ? p.persona === "changer" : p.persona !== "changer"));
 
   const NAV_ITEMS = [
     { label: "Home", onClick: () => navigateSection("home"), active: view === "home" && activeSection === "top" },
@@ -368,7 +446,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#eef5f7] text-[#112432] font-sans antialiased">
       <style>{MOTION_CSS}</style>
 
-      {/* Safety bar */}
+      {/* Safety bar: the one message that matters most on every page */}
       <div className="bg-[#0e273c] text-white/90 text-xs sm:text-sm py-2.5 px-4">
         <p className="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
           <Phone className="w-3.5 h-3.5 shrink-0 text-amber-300" />
@@ -393,39 +471,51 @@ export default function App() {
             <span className="font-extrabold text-xl tracking-tight text-[#0e273c]">SafeSpace</span>
           </button>
 
-          <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm font-semibold">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.label} active={item.active} onClick={item.onClick}>
-                {item.label}
-              </NavLink>
-            ))}
+          <div className="flex items-center gap-2">
+            <nav aria-label="Main" className="hidden lg:flex items-center gap-1 text-sm font-semibold">
+              {NAV_ITEMS.map((item) => (
+                <NavLink key={item.label} active={item.active} onClick={item.onClick}>
+                  {item.label}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={() => navigateSection("wall")}
+                aria-current={view === "wall" ? "page" : undefined}
+                className={`${BTN_BASE} ml-3 px-4 py-2 min-h-10 bg-[#0e273c] text-white hover:bg-[#1a3a55]`}
+              >
+                Freedom Wall
+              </button>
+            </nav>
+
             <button
               type="button"
-              onClick={() => navigateSection("wall")}
-              aria-current={view === "wall" ? "page" : undefined}
-              className={`${BTN_BASE} ml-3 px-4 py-2 min-h-10 bg-[#0e273c] text-white hover:bg-[#1a3a55]`}
+              onClick={quickExit}
+              title="Leave this site immediately"
+              className={`${BTN_BASE} min-h-10 px-3 lg:ml-1 bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:border-rose-300`}
             >
-              Freedom Wall
+              <LogOut className="w-4 h-4" />
+              <span>Quick Exit</span>
             </button>
-          </nav>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((o) => !o)}
-            className={`md:hidden grid place-items-center w-11 h-11 rounded-xl text-[#0e273c] hover:bg-white/70 ${FOCUS}`}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((o) => !o)}
+              className={`lg:hidden grid place-items-center w-11 h-11 rounded-xl text-[#0e273c] hover:bg-white/70 ${FOCUS}`}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
           <nav
             id="mobile-nav"
             aria-label="Mobile"
-            className="md:hidden bg-white border-b border-slate-200 px-5 pb-5 pt-2 space-y-1 text-sm font-semibold text-[#0e273c] shadow-lg"
+            className="ss-enter lg:hidden bg-white border-b border-slate-200 px-5 pb-5 pt-2 space-y-1 text-sm font-semibold text-[#0e273c] shadow-lg"
           >
             {NAV_ITEMS.map((item) => (
               <button
@@ -536,6 +626,53 @@ export default function App() {
                   </p>
                 </div>
               </aside>
+            </div>
+          </section>
+
+          {/* How it works */}
+          <section aria-labelledby="how-title" className="max-w-6xl mx-auto px-5 sm:px-8 pb-20">
+            <div className={`${CARD} p-7 sm:p-10`}>
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div className="space-y-2">
+                  <Eyebrow>How SafeSpace works</Eyebrow>
+                  <h2 id="how-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0e273c]">
+                    Three gentle steps, at your own pace
+                  </h2>
+                </div>
+                <p className={`text-sm max-w-sm ${TEXT_MUTED}`}>
+                  No account, no names. You can stop or come back anytime.
+                </p>
+              </div>
+
+              <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
+                {HOW_IT_WORKS.map(({ icon: Icon, title, desc }, i) => (
+                  <li key={title} className="relative flex gap-4 md:flex-col">
+                    {i < HOW_IT_WORKS.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className="hidden md:block absolute top-6 left-16 right-0 h-px bg-gradient-to-r from-[#3d7372]/30 to-transparent"
+                      />
+                    )}
+                    <span className={`${TILE} relative w-12 h-12 rounded-2xl`}>
+                      <Icon className="w-6 h-6" />
+                      <span className="absolute -top-1.5 -right-1.5 grid place-items-center w-5 h-5 rounded-full bg-[#0e273c] text-white text-[10px] font-extrabold">
+                        {i + 1}
+                      </span>
+                    </span>
+                    <div>
+                      <h3 className="font-extrabold text-[#0e273c]">{title}</h3>
+                      <p className={`mt-1 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-8 pt-6 border-t border-[#0e273c]/[0.07] flex flex-col sm:flex-row sm:items-center gap-3">
+                <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} group`}>
+                  Begin step 1 <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
+                </button>
+                <span className={`text-xs ${TEXT_MUTED}`}>Takes about 5 minutes.</span>
+              </div>
             </div>
           </section>
 
@@ -667,7 +804,14 @@ export default function App() {
           <div className={`${CARD} p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5`}>
             <div>
               <Eyebrow>100% Anonymous • AI-Moderated</Eyebrow>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c] mt-2">Freedom Wall</h1>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c] mt-2 flex items-center gap-3">
+                Freedom Wall
+                {!wallLoading && !wallError && wallPosts.length > 0 && (
+                  <span className="rounded-full bg-[#dceceb] px-2.5 py-0.5 text-sm font-bold text-[#2c5e5d] tabular-nums">
+                    {wallPosts.length}
+                  </span>
+                )}
+              </h1>
               <p className={`mt-2 ${TEXT_MUTED}`}>
                 Share your unfiltered truth, read the real experiences of others, and break the silence.
               </p>
@@ -688,25 +832,78 @@ export default function App() {
                 </div>
               ))}
             </div>
+          ) : wallError ? (
+            <div role="alert" className={`${CARD} p-10 text-center space-y-3`}>
+              <span className="grid place-items-center w-12 h-12 mx-auto rounded-xl bg-rose-50 text-rose-600">
+                <AlertTriangle className="w-6 h-6" />
+              </span>
+              <p className="font-extrabold text-[#0e273c]">We couldn’t load the wall right now</p>
+              <p className={`text-sm ${TEXT_MUTED}`}>Check your connection and try again in a moment.</p>
+              <button type="button" onClick={retryWall} className={`${BTN_SECONDARY} mt-2`}>
+                <RefreshCw className="w-4 h-4" /> Try again
+              </button>
+            </div>
           ) : wallPosts.length > 0 ? (
-            <div className="grid sm:grid-cols-2 gap-5">
-              {wallPosts.map((item) => (
-                <figure key={item.id} className={`${CARD} rounded-2xl p-6 flex flex-col justify-between gap-5`}>
-                  <blockquote className="text-base text-[#1e3545] leading-relaxed break-words">
-                    “{item.message}”
-                  </blockquote>
-                  <figcaption>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
-                        item.persona === "changer" ? "bg-amber-50 text-amber-700" : "bg-[#dceceb] text-[#2c5e5d]"
+            <div className="space-y-5">
+              <div role="group" aria-label="Filter stories" className="flex flex-wrap gap-2">
+                {WALL_FILTERS.map(({ key, label }) => {
+                  const selected = wallFilter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setWallFilter(key)}
+                      className={`${BTN_BASE} min-h-10 px-4 rounded-full ${
+                        selected
+                          ? "bg-[#0e273c] text-white"
+                          : "bg-white text-[#3b5262] border border-[#0e273c]/10 hover:border-[#3d7372]/40 hover:text-[#0e273c]"
                       }`}
                     >
-                      {item.persona === "changer" ? <Sprout className="w-3 h-3" /> : <HeartHandshake className="w-3 h-3" />}
-                      {item.persona === "changer" ? "Choosing to Be Better" : "Survivor"}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
+                      {label}
+                      <span
+                        className={`rounded-full px-1.5 text-xs tabular-nums ${
+                          selected ? "bg-white/15 text-white" : "bg-[#eef5f7] text-[#4a6070]"
+                        }`}
+                      >
+                        {wallCounts[key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {visiblePosts.length === 0 ? (
+                <p className={`${CARD} rounded-2xl p-8 text-center text-sm ${TEXT_MUTED}`}>
+                  No stories in this category yet.
+                </p>
+              ) : (
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-5">
+                  {visiblePosts.map((item) => (
+                    <figure
+                      key={item.id}
+                      className={`ss-enter ${CARD} rounded-2xl p-6 mb-5 break-inside-avoid flex flex-col gap-5 transition hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.28)]`}
+                    >
+                      <span aria-hidden="true" className="text-4xl leading-none font-serif text-[#3d7372]/30 -mb-4">
+                        “
+                      </span>
+                      <blockquote className="text-base text-[#1e3545] leading-relaxed break-words whitespace-pre-line">
+                        {item.message}
+                      </blockquote>
+                      <figcaption>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
+                            item.persona === "changer" ? "bg-amber-50 text-amber-700" : "bg-[#dceceb] text-[#2c5e5d]"
+                          }`}
+                        >
+                          {item.persona === "changer" ? <Sprout className="w-3 h-3" /> : <HeartHandshake className="w-3 h-3" />}
+                          {item.persona === "changer" ? "Choosing to Be Better" : "Survivor"}
+                        </span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className={`${CARD} p-10 text-center space-y-3`}>
@@ -728,15 +925,26 @@ export default function App() {
         <main className="ss-enter flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
           {/* Progress */}
           {step !== "final" && (
-            <ol aria-label="Journey progress" className="mb-6 flex items-center gap-2">
-              {["gate", "persona", "action"].map((s, i) => {
-                const order = ["gate", "persona", "action"].indexOf(step);
+            <ol aria-label="Journey progress" className="mb-8 grid grid-cols-3 gap-2">
+              {JOURNEY_STEPS.map(({ key, label }, i) => {
+                const done = i < journeyIndex;
+                const current = i === journeyIndex;
                 return (
-                  <li
-                    key={s}
-                    aria-current={order === i ? "step" : undefined}
-                    className={`h-1.5 flex-1 rounded-full transition-colors ${i <= order ? "bg-[#3d7372]" : "bg-[#0e273c]/10"}`}
-                  />
+                  <li key={key} aria-current={current ? "step" : undefined} className="space-y-2">
+                    <span
+                      className={`block h-1.5 rounded-full transition-colors duration-500 ${
+                        i <= journeyIndex ? "bg-[#3d7372]" : "bg-[#0e273c]/10"
+                      }`}
+                    />
+                    <span
+                      className={`flex items-center gap-1.5 text-xs font-bold ${
+                        current ? "text-[#0e273c]" : done ? "text-[#3d7372]" : "text-[#8a9ba7]"
+                      }`}
+                    >
+                      {done && <CheckCircle2 className="w-3.5 h-3.5" />}
+                      {label}
+                    </span>
+                  </li>
                 );
               })}
             </ol>
@@ -955,8 +1163,25 @@ export default function App() {
                   {activeConfig.promptLabel}
                 </label>
 
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`inline-flex items-center gap-1 text-xs font-semibold ${TEXT_MUTED}`}>
+                    <Sparkles className="w-3.5 h-3.5 text-[#3d7372]" /> Need a start?
+                  </span>
+                  {activeConfig.prompts.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => addPrompt(prompt)}
+                      className={`ss-press rounded-full border border-[#3d7372]/25 bg-[#f3f8f9] px-3 py-1.5 text-xs font-semibold text-[#2c5e5d] transition duration-150 hover:bg-[#dceceb] active:scale-95 cursor-pointer ${FOCUS}`}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+
                 <div>
                   <textarea
+                    ref={reflectionRef}
                     id="reflection"
                     rows={5}
                     required
@@ -971,7 +1196,9 @@ export default function App() {
                     <span className="inline-flex items-center gap-1.5">
                       <Lock className="w-3 h-3" /> Anonymous. Please don’t include real names.
                     </span>
-                    <span className="tabular-nums">{reflection.length}/1000</span>
+                    <span className={`tabular-nums ${reflection.length > 900 ? "font-bold text-amber-700" : ""}`}>
+                      {reflection.length}/1000
+                    </span>
                   </div>
                 </div>
 
@@ -1015,6 +1242,20 @@ export default function App() {
                   <span>A Note For You</span>
                 </div>
                 <p className="text-lg text-[#1e3545] leading-relaxed">{aiResult.empathy_response}</p>
+              </div>
+
+              <div className={`${CARD} p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:items-center`}>
+                <span className="grid place-items-center w-12 h-12 shrink-0 rounded-2xl bg-rose-50 text-rose-600">
+                  <Phone className="w-6 h-6" />
+                </span>
+                <div className="flex-1">
+                  <h3 className="font-extrabold text-[#0e273c]">Need to talk to someone right now?</h3>
+                  <p className={`mt-1 text-sm leading-relaxed ${TEXT_MUTED}`}>
+                    Call the NCMH Crisis Hotline at <strong className="text-[#0e273c]">1553</strong> (toll-free) or{" "}
+                    <strong className="text-[#0e273c]">911</strong> for emergencies. Your school guidance counselor is
+                    also there for you.
+                  </p>
+                </div>
               </div>
 
               <div className={`${CARD} p-8 sm:p-10 text-center space-y-4`}>
