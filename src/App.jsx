@@ -21,7 +21,9 @@ import {
   Compass,
   Menu,
   X,
+  Home as HomeIcon,
 } from "lucide-react";
+import Home from "./Home";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -143,7 +145,7 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("journey");
+  const [activeTab, setActiveTab] = useState("home");
 
   const [step, setStep] = useState("gate");
   const [knowsBullying, setKnowsBullying] = useState(null);
@@ -360,6 +362,19 @@ export default function App() {
             <nav className="space-y-2.5">
               <button
                 onClick={() => {
+                  setActiveTab("home");
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center gap-3 transition cursor-pointer ${
+                  activeTab === "home" ? "neu-btn-active text-[var(--accent)]" : "hover:opacity-80"
+                }`}
+              >
+                <HomeIcon className="w-4 h-4 text-[var(--accent)]" />
+                <span>Home</span>
+              </button>
+
+              <button
+                onClick={() => {
                   setActiveTab("journey");
                   setMobileMenuOpen(false);
                 }}
@@ -434,7 +449,17 @@ export default function App() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl mx-auto w-full px-5 sm:px-10 py-8 sm:py-12">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-5 sm:px-10 py-8 sm:py-12">
+        {/* TAB 0: HOME DASHBOARD */}
+        {activeTab === "home" && (
+          <Home
+            onNavigate={(tab) => {
+              setActiveTab(tab);
+              if (tab === "wall" || tab === "pulse") fetchStats();
+            }}
+          />
+        )}
+
         {/* TAB 2: PUBLIC EMPATHY WALL */}
         {activeTab === "wall" && (
           <div className="space-y-6 animate-fadeIn">
