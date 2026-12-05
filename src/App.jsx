@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   Shield,
-  ShieldCheck,
-  Lock,
   ArrowRight,
-  ChevronRight,
   Ear,
   HeartHandshake,
   Sprout,
@@ -13,36 +10,17 @@ import {
   GraduationCap,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Send,
   AlertTriangle,
   ArrowLeft,
   Menu,
   X,
-  Hand,
-  MessageCircle,
-  UserMinus,
-  Smartphone,
-  Phone,
-  Loader2,
+  PlayCircle,
 } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-/* ------------------------------------------------------------------ */
-/* Design tokens: one place for repeated class strings (DRY)           */
-/* ------------------------------------------------------------------ */
-const FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3d7372] focus-visible:ring-offset-2 focus-visible:ring-offset-[#eef5f7]";
-const BTN_BASE = `inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm min-h-11 transition duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
-const BTN_PRIMARY = `${BTN_BASE} px-6 py-3 bg-[#3d7372] text-white shadow-[0_10px_24px_-10px_rgba(61,115,114,0.8)] hover:bg-[#315f5e] active:bg-[#2a5251]`;
-const BTN_SECONDARY = `${BTN_BASE} px-6 py-3 bg-white text-[#0e273c] border border-[#0e273c]/15 hover:border-[#3d7372]/50 hover:text-[#3d7372]`;
-const CARD = "bg-white rounded-3xl border border-[#0e273c]/[0.06] shadow-[0_18px_40px_-18px_rgba(14,39,60,0.18)]";
-const TILE = "grid place-items-center rounded-xl bg-[#dceceb] text-[#2c5e5d] shrink-0";
-const TEXT_MUTED = "text-[#4a6070]";
-
-/* ------------------------------------------------------------------ */
-/* Content                                                             */
-/* ------------------------------------------------------------------ */
 const PATH_DATA = {
   survivor: {
     label: "I’ve been bullied",
@@ -76,28 +54,22 @@ const PATH_DATA = {
     headline: "Admitting that takes real honesty—and it means you’re already ready to grow.",
     intro:
       "Sometimes hurting others comes from our own pain, anger, pressure to fit in, or not realizing how deeply our words stick. A past mistake doesn't have to define who you become next. This isn't a place to shame you; it’s a space to understand why it happens, learn how to make things right, and choose a better way forward.",
-    // Previously this path showed bystander steps ("use a distraction", "refuse to be an audience").
-    // These are written for the person who did the hurting.
     steps: [
       {
-        title: "Stop the behavior",
-        desc: "Don’t repeat the words or actions that caused harm—even as a “joke.” Stopping is the first and most important step.",
+        title: "Use a low-risk distraction",
+        desc: "You don't have to confront a bully head-on. Walk up to the person being targeted and ask a random question (\"Hey, do you know what room our next class is in?\" or \"Can you help me find something?\") to pull them out of the situation.",
       },
       {
-        title: "Think about the impact",
-        desc: "Picture how the other person felt walking home, opening their phone, or entering class the next day. Impact matters more than intent.",
+        title: "Refuse to be an audience",
+        desc: "Bullying thrives on attention. Don't laugh, don't share screenshots, and don't record videos—walking away or changing the subject takes away the bully’s power.",
       },
       {
-        title: "Make a sincere apology",
-        desc: "Say what you did and that it was wrong, without excuses. Don’t demand forgiveness or expect things to go back to normal right away.",
+        title: "Check in privately afterward",
+        desc: "Even if you froze in the moment, sending a text later like \"Hey, I saw what happened earlier. That wasn't okay, and I'm here if you want to sit together tomorrow\" reminds them they aren't alone.",
       },
       {
-        title: "Choose a better response",
-        desc: "When you feel angry, pressured, or bored, step away, breathe, and speak respectfully. Notice the moments that usually set you off.",
-      },
-      {
-        title: "Ask for guidance",
-        desc: "Talk with a trusted adult or school counselor about what’s behind the behavior. Asking for help is a strength, not a weakness.",
+        title: "Report it safely",
+        desc: "Let a trusted adult, moderator, or school staff member know what you witnessed—especially if someone is in danger.",
       },
     ],
     promptLabel:
@@ -107,76 +79,36 @@ const PATH_DATA = {
 };
 
 const AUDIENCE_CARDS = [
-  { title: "Students Experiencing Bullying", subtitle: "Survivors seeking support", icon: UserCheck },
-  { title: "Individuals Who Have Hurt Others", subtitle: "Accountability & growth", icon: HeartHandshake },
-  { title: "Bystanders & Peer Allies", subtitle: "Upstanders taking safe action", icon: Users },
-  { title: "Educators & Counselors", subtitle: "Trusted support network", icon: GraduationCap },
+  {
+    title: "Students Experiencing Bullying",
+    subtitle: "Survivors seeking support",
+    icon: UserCheck,
+    bg: "bg-[#dceceb]",
+    color: "text-[#2c5e5d]",
+  },
+  {
+    title: "Individuals Who Have Hurt Others",
+    subtitle: "Accountability & growth",
+    icon: HeartHandshake,
+    bg: "bg-[#dceceb]",
+    color: "text-[#2c5e5d]",
+  },
+  {
+    title: "Bystanders & Peer Allies",
+    subtitle: "Upstanders taking safe action",
+    icon: Users,
+    bg: "bg-[#dceceb]",
+    color: "text-[#2c5e5d]",
+  },
+  {
+    title: "Educators & Counselors",
+    subtitle: "Trusted support network",
+    icon: GraduationCap,
+    bg: "bg-[#dceceb]",
+    color: "text-[#2c5e5d]",
+  },
 ];
 
-const BULLYING_TYPES = [
-  { title: "Physical Bullying", icon: Hand, desc: "Hitting, pushing, tripping, or damaging someone’s personal belongings." },
-  { title: "Verbal Bullying", icon: MessageCircle, desc: "Name-calling, insults, teasing, or making cruel jokes at someone’s expense." },
-  { title: "Social Bullying", icon: UserMinus, desc: "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others." },
-  { title: "Cyberbullying", icon: Smartphone, desc: "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats." },
-];
-
-const TRUST_BADGES = [
-  { label: "100% Anonymous", icon: Lock },
-  { label: "AI-Moderated", icon: ShieldCheck },
-  { label: "Free Support", icon: CheckCircle2 },
-];
-
-/* ------------------------------------------------------------------ */
-/* Small presentational components                                     */
-/* ------------------------------------------------------------------ */
-function Eyebrow({ children, className = "" }) {
-  return (
-    <div className={`text-xs font-extrabold uppercase tracking-[0.14em] text-[#3d7372] ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-function BackButton({ onClick, children = "Back" }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-[#0e273c] hover:bg-white/70 transition cursor-pointer ${FOCUS}`}
-    >
-      <ArrowLeft className="w-4 h-4" /> {children}
-    </button>
-  );
-}
-
-function SectionHeading({ eyebrow, title, children, center = false }) {
-  return (
-    <div className={`space-y-3 max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c] text-balance">{title}</h2>
-      {children && <p className={`text-base sm:text-lg leading-relaxed ${TEXT_MUTED}`}>{children}</p>}
-    </div>
-  );
-}
-
-function NavLink({ active, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={`rounded-lg px-3 py-2 transition cursor-pointer ${FOCUS} ${
-        active ? "text-[#0e273c] bg-white/80" : "text-[#3b5262] hover:text-[#0e273c] hover:bg-white/60"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* App                                                                 */
-/* ------------------------------------------------------------------ */
 export default function App() {
   const [view, setView] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -191,32 +123,22 @@ export default function App() {
   const [aiResult, setAiResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [wallPosts, setWallPosts] = useState([]);
-  const [wallLoading, setWallLoading] = useState(true);
 
   const fetchWall = async () => {
     try {
       const res = await fetch(`${API_URL}/api/stats`);
       if (res.ok) {
         const data = await res.json();
-        setWallPosts(Array.isArray(data.wall) ? data.wall : []);
+        setWallPosts(data.wall || []);
       }
     } catch {
       // Non-blocking
-    } finally {
-      setWallLoading(false);
     }
   };
 
   useEffect(() => {
     fetchWall();
   }, []);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e) => e.key === "Escape" && setMobileOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
 
   const startJourney = () => {
     setView("journey");
@@ -243,15 +165,10 @@ export default function App() {
     }
   };
 
-  const goToStep = (nextStep) => {
-    setStep(nextStep);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const handleSelectPersona = async (selectedPersona) => {
     setPersona(selectedPersona);
     setOpenAccordion(0);
-    goToStep("action");
+    setStep("action");
     try {
       await fetch(`${API_URL}/api/checkin`, {
         method: "POST",
@@ -268,7 +185,7 @@ export default function App() {
 
   const handleSubmitReflection = async (e) => {
     e.preventDefault();
-    if (loadingAI || reflection.trim().length < 3) return;
+    if (reflection.trim().length < 3) return;
     setLoadingAI(true);
     setErrorMsg("");
 
@@ -276,7 +193,11 @@ export default function App() {
       const res = await fetch(`${API_URL}/api/reflect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ persona, message: reflection, publish_to_wall: true }),
+        body: JSON.stringify({
+          persona,
+          message: reflection,
+          publish_to_wall: true,
+        }),
       });
 
       if (!res.ok) {
@@ -286,11 +207,13 @@ export default function App() {
       const data = await res.json();
 
       if (!data.is_safe) {
-        setErrorMsg(`SafeSpace Guardrail: ${data.safety_reason} Please rephrase without hate speech or real names.`);
+        setErrorMsg(
+          `SafeSpace Guardrail: ${data.safety_reason} Please rephrase without hate speech or real names.`
+        );
       } else {
         setAiResult(data);
         await fetchWall();
-        goToStep("final");
+        setStep("final");
       }
     } catch (err) {
       setErrorMsg(err.message);
@@ -301,324 +224,419 @@ export default function App() {
 
   const activeConfig = persona ? PATH_DATA[persona] : null;
 
-  const NAV_ITEMS = [
-    { label: "Home", onClick: () => navigateSection("home"), active: view === "home" },
-    { label: "About Bullying", onClick: () => navigateSection("home", "about-bullying"), active: false },
-    { label: "Our Audience", onClick: () => navigateSection("home", "our-audience"), active: false },
-  ];
-
-  const HERO_PATHS = [
-    { title: "Listen", desc: "Read real stories on the Freedom Wall", icon: Ear, onClick: () => navigateSection("wall") },
-    { title: "Support", desc: "Get guided, judgment-free next steps", icon: HeartHandshake, onClick: startJourney },
-    { title: "Heal", desc: "Reflect and share at your own pace", icon: Sprout, onClick: startJourney },
-  ];
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#eef5f7] text-[#112432] font-sans antialiased">
-      {/* Safety bar: the one message that matters most on every page */}
-      <div className="bg-[#0e273c] text-white/90 text-xs sm:text-sm py-2.5 px-4">
-        <p className="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
-          <Phone className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-          <span>
-            In immediate danger? Go somewhere safe and call <strong className="text-white">911</strong> or tell a
-            trusted adult.
-          </span>
-        </p>
+    <div className="min-h-screen bg-gradient-to-b from-[#e4eff2] via-[#eef5f7] to-[#f7fafb] text-[#112432] font-sans">
+      {/* Top Announcement Bar */}
+      <div className="bg-[#0e273c] text-white/95 text-center text-xs sm:text-sm font-medium py-2.5 px-4 tracking-wide">
+        A respectful space for awareness, support, and positive change
       </div>
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-[#eef5f7]/85 backdrop-blur-md border-b border-[#0e273c]/[0.07]">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-[#e8f1f4]/90 backdrop-blur-md border-b border-[#0e273c]/5">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigateSection("home")}
-            className={`flex items-center gap-2.5 rounded-xl cursor-pointer ${FOCUS}`}
+            className="flex items-center gap-2.5 cursor-pointer"
           >
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4a8786] to-[#2f5f5e] text-white grid place-items-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-[#3d7372] text-white flex items-center justify-center shadow-sm">
               <Shield className="w-5 h-5" />
-            </span>
+            </div>
             <span className="font-extrabold text-xl tracking-tight text-[#0e273c]">SafeSpace</span>
           </button>
 
-          <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm font-semibold">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.label} active={item.active} onClick={item.onClick}>
-                {item.label}
-              </NavLink>
-            ))}
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#1e3545]">
+            <button
+              type="button"
+              onClick={() => navigateSection("home")}
+              className={`hover:text-[#3d7372] transition cursor-pointer ${
+                view === "home" ? "text-[#3d7372] font-bold" : ""
+              }`}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("video")}
+              className={`inline-flex items-center gap-1.5 hover:text-[#3d7372] transition cursor-pointer ${
+                view === "video" ? "text-[#3d7372] font-bold" : ""
+              }`}
+            >
+              <PlayCircle className="w-4 h-4 text-[#3d7372]" />
+              <span>Awareness Video</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("home", "about-bullying")}
+              className="hover:text-[#3d7372] transition cursor-pointer"
+            >
+              About Bullying
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("home", "our-audience")}
+              className="hover:text-[#3d7372] transition cursor-pointer"
+            >
+              Our Audience
+            </button>
             <button
               type="button"
               onClick={() => navigateSection("wall")}
-              aria-current={view === "wall" ? "page" : undefined}
-              className={`${BTN_BASE} ml-3 px-4 py-2 min-h-10 bg-[#0e273c] text-white hover:bg-[#1a3a55]`}
+              className="px-4 py-2 rounded-xl border border-[#0e273c]/20 bg-white/70 hover:bg-white text-[#0e273c] transition cursor-pointer"
             >
               Freedom Wall
             </button>
           </nav>
 
+          {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() => setMobileOpen((o) => !o)}
-            className={`md:hidden grid place-items-center w-11 h-11 rounded-xl text-[#0e273c] hover:bg-white/70 ${FOCUS}`}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden p-2 rounded-lg text-[#0e273c]"
+            aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
+        {/* Mobile Nav Drawer */}
         {mobileOpen && (
-          <nav
-            id="mobile-nav"
-            aria-label="Mobile"
-            className="md:hidden bg-white border-b border-slate-200 px-5 pb-5 pt-2 space-y-1 text-sm font-semibold text-[#0e273c] shadow-lg"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={item.onClick}
-                className={`block w-full text-left px-3 py-3 rounded-xl hover:bg-[#eef5f7] ${FOCUS}`}
-              >
-                {item.label}
-              </button>
-            ))}
-            <button type="button" onClick={() => navigateSection("wall")} className={`${BTN_PRIMARY} w-full mt-2`}>
+          <div className="md:hidden bg-white border-b border-slate-200 px-6 py-4 space-y-3 text-sm font-semibold text-[#0e273c]">
+            <button
+              type="button"
+              onClick={() => navigateSection("home")}
+              className="block w-full text-left py-1.5"
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("video")}
+              className="block w-full text-left py-1.5 text-[#3d7372] font-bold"
+            >
+              Awareness Video
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("home", "about-bullying")}
+              className="block w-full text-left py-1.5"
+            >
+              About Bullying
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("home", "our-audience")}
+              className="block w-full text-left py-1.5"
+            >
+              Our Audience
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateSection("wall")}
+              className="block w-full text-left py-1.5"
+            >
               Freedom Wall
             </button>
-          </nav>
+          </div>
         )}
       </header>
 
       {/* FRONT PAGE */}
       {view === "home" && (
-        <main className="flex-1">
-          {/* Hero */}
-          <section className="relative overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_90%_-10%,rgba(61,115,114,0.16),transparent_60%),radial-gradient(600px_360px_at_-5%_110%,rgba(245,180,80,0.12),transparent_60%)]"
-            />
-            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-              {/* Left */}
-              <div className="lg:col-span-7 space-y-7">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-[#3d7372]/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#3d7372]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3d7372]" />
-                  Awareness · Support · Positive Change
-                </span>
-
-                <h1 className="isolate text-[2.6rem] sm:text-6xl font-extrabold tracking-[-0.035em] leading-[1.04] text-[#0e273c]">
-                  Stand Up. Speak Out.
-                  <br />
-                  Heal{" "}
-                  <span className="relative whitespace-nowrap text-[#3d7372]">
-                    Together.
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 right-2 -bottom-1 h-2 rounded-full bg-amber-300/60 -z-10"
-                    />
-                  </span>
-                </h1>
-
-                <p className="text-lg sm:text-xl text-[#3b5262] leading-relaxed max-w-xl">
-                  A safe, anonymous place to understand bullying, find support, and choose a kinder path forward.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} group`}>
-                    <span>Start Your Journey</span>
-                    <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
-                  </button>
-                  <button type="button" onClick={() => navigateSection("wall")} className={BTN_SECONDARY}>
-                    Read the Freedom Wall
-                  </button>
-                </div>
-
-                <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-[#3b5262]">
-                  {TRUST_BADGES.map(({ label, icon: Icon }) => (
-                    <li key={label} className="inline-flex items-center gap-2">
-                      <Icon className="w-4 h-4 text-[#3d7372]" />
-                      {label}
-                    </li>
-                  ))}
-                </ul>
+        <main className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-20">
+          {/* Hero Grid */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#3d7372]">
+                AWARENESS • SUPPORT • POSITIVE CHANGE
               </div>
 
-              {/* Right: actionable path card */}
-              <aside aria-labelledby="hero-card-title" className="lg:col-span-5">
-                <div className={`${CARD} p-6 sm:p-8`}>
-                  <Eyebrow className="text-[#7a8d9a]">Start where you are</Eyebrow>
-                  <h2
-                    id="hero-card-title"
-                    className="mt-2 text-2xl font-extrabold tracking-tight leading-snug text-[#0e273c] text-balance"
-                  >
-                    Everyone deserves to feel safe, respected, and heard.
-                  </h2>
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#0e273c]">
+                Stand Up. Speak Out.
+                <br />
+                Heal <span className="text-[#3d7372]">Together.</span>
+              </h1>
 
-                  <div className="mt-6 space-y-2.5">
-                    {HERO_PATHS.map(({ title, desc, icon: Icon, onClick }) => (
-                      <button
-                        key={title}
-                        type="button"
-                        onClick={onClick}
-                        className={`group w-full flex items-center gap-4 rounded-2xl border border-transparent bg-[#f3f8f9] px-4 py-3.5 text-left transition hover:bg-white hover:border-[#3d7372]/25 hover:shadow-sm cursor-pointer ${FOCUS}`}
-                      >
-                        <span className={`${TILE} w-11 h-11 transition group-hover:bg-[#3d7372] group-hover:text-white`}>
-                          <Icon className="w-5 h-5" />
-                        </span>
-                        <span className="flex-1 min-w-0">
-                          <span className="block font-extrabold text-[#0e273c]">{title}</span>
-                          <span className={`block text-sm ${TEXT_MUTED}`}>{desc}</span>
-                        </span>
-                        <ChevronRight className="w-5 h-5 text-[#9aabb6] transition group-hover:translate-x-0.5 group-hover:text-[#3d7372]" />
-                      </button>
-                    ))}
-                  </div>
+              <p className="text-base sm:text-lg text-[#3b5262] leading-relaxed max-w-lg">
+                A safe, anonymous place to understand bullying, find support, and choose a kinder path forward.
+              </p>
 
-                  <p className={`mt-6 pt-5 border-t border-[#0e273c]/[0.07] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
-                    <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3d7372]" />
-                    No sign-up. Posts are anonymous and checked by AI before they appear.
-                  </p>
-                </div>
-              </aside>
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <button
+                  type="button"
+                  onClick={startJourney}
+                  className="px-6 py-3.5 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm transition cursor-pointer"
+                >
+                  <span>Explore SafeSpace</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigateSection("video")}
+                  className="px-5 py-3.5 rounded-xl bg-white/90 hover:bg-white border border-[#0e273c]/25 text-[#0e273c] font-bold text-sm inline-flex items-center gap-2 transition cursor-pointer"
+                >
+                  <PlayCircle className="w-4 h-4 text-[#3d7372]" />
+                  <span>Watch Video</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#3b5262] pt-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#3d7372]" />
+                  100% Anonymous
+                </span>
+                <span>•</span>
+                <span>AI-Moderated</span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#3d7372]" />
+                  Free Support
+                </span>
+              </div>
             </div>
-          </section>
 
-          {/* Our Audience */}
-          <section id="our-audience" className="bg-white border-y border-[#0e273c]/[0.06] scroll-mt-20">
-            <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 space-y-10">
-              <SectionHeading eyebrow="Who we're here for" title="Our Audience" center>
-                A safe, supportive space for everyone affected by bullying, seeking to heal or choose a better path.
-              </SectionHeading>
+            {/* Right Column Card */}
+            <div className="lg:col-span-6">
+              <div className="bg-white/95 rounded-3xl p-7 sm:p-9 shadow-[0_18px_40px_rgba(14,39,60,0.08)] border border-white space-y-6">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-center text-[#0e273c] leading-snug">
+                  Everyone deserves to feel safe,
+                  <br className="hidden sm:inline" /> respected, and heard.
+                </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {AUDIENCE_CARDS.map(({ title, subtitle, icon: Icon }) => (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <button
-                    key={title}
+                    type="button"
+                    onClick={() => navigateSection("wall")}
+                    className="text-left p-4 rounded-2xl bg-[#dceceb] border-2 border-[#3d7372] transition hover:brightness-[0.98] cursor-pointer space-y-2.5"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-[#b9d9d7] text-[#1e4b4a] flex items-center justify-center">
+                      <Ear className="w-5 h-5" />
+                    </div>
+                    <div className="font-extrabold text-base text-[#0e273c]">Listen</div>
+                    <p className="text-xs text-[#2f4858] leading-relaxed">
+                      Hear stories, understand deeply
+                    </p>
+                  </button>
+
+                  <button
                     type="button"
                     onClick={startJourney}
-                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.08] bg-[#f7fafb] p-6 text-left transition hover:bg-white hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/30 cursor-pointer ${FOCUS}`}
+                    className="text-left p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-[#3d7372]/50 transition cursor-pointer space-y-2.5"
                   >
-                    <span className={`${TILE} w-12 h-12`}>
-                      <Icon className="w-6 h-6" />
-                    </span>
-                    <h3 className="mt-5 font-extrabold text-base leading-snug text-[#0e273c]">{title}</h3>
-                    <p className={`mt-1 text-sm ${TEXT_MUTED}`}>{subtitle}</p>
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
-                      Get started <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
-                    </span>
+                    <div className="w-9 h-9 rounded-full bg-[#dceceb] text-[#2c5e5d] flex items-center justify-center">
+                      <HeartHandshake className="w-5 h-5" />
+                    </div>
+                    <div className="font-extrabold text-base text-[#0e273c]">Support</div>
+                    <p className="text-xs text-[#4a6070] leading-relaxed">
+                      Help, guide, and protect
+                    </p>
                   </button>
-                ))}
+
+                  <button
+                    type="button"
+                    onClick={startJourney}
+                    className="text-left p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-[#3d7372]/50 transition cursor-pointer space-y-2.5"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-[#dceceb] text-[#2c5e5d] flex items-center justify-center">
+                      <Sprout className="w-5 h-5" />
+                    </div>
+                    <div className="font-extrabold text-base text-[#0e273c]">Heal</div>
+                    <p className="text-xs text-[#4a6070] leading-relaxed">
+                      Growth, wellness, and peace
+                    </p>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* About Bullying */}
-          <section id="about-bullying" className="max-w-6xl mx-auto px-5 sm:px-8 py-20 scroll-mt-20">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-              <div className="lg:col-span-4 lg:sticky lg:top-28">
-                <SectionHeading eyebrow="About Bullying" title="Understanding How Bullying Hurts">
-                  Bullying leaves marks no one sees—scars that linger long after the noise fades. At its heart, it is
-                  any repeated behavior that makes another person feel unsafe, unwanted, or small.
-                </SectionHeading>
-              </div>
-              <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
-                {BULLYING_TYPES.map(({ title, desc, icon: Icon }) => (
-                  <article key={title} className={`${CARD} rounded-2xl p-6`}>
-                    <span className={`${TILE} w-10 h-10`}>
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <h3 className="mt-4 font-extrabold text-[#0e273c]">{title}</h3>
-                    <p className={`mt-1.5 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
-                  </article>
-                ))}
-              </div>
+          {/* Our Audience Section */}
+          <section id="our-audience" className="space-y-8 scroll-mt-24">
+            <div className="text-center space-y-2 max-w-2xl mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0e273c]">Our Audience</h2>
+              <p className="text-sm sm:text-base text-[#3b5262]">
+                A safe, supportive space for everyone affected by bullying, seeking to heal or choose a better path.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {AUDIENCE_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div
+                    key={card.title}
+                    onClick={startJourney}
+                    className="bg-white rounded-2xl p-6 text-center shadow-[0_10px_28px_rgba(14,39,60,0.06)] border border-slate-100 hover:-translate-y-0.5 transition cursor-pointer flex flex-col items-center space-y-3.5"
+                  >
+                    <div className={`w-12 h-12 rounded-full ${card.bg} ${card.color} flex items-center justify-center`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-extrabold text-base text-[#0e273c] leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="text-xs text-[#4a6070]">{card.subtitle}</p>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
-          {/* Closing CTA */}
-          <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-20">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a3d57] via-[#0e273c] to-[#0a1d2d] px-7 py-10 sm:px-12 sm:py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div
-                aria-hidden="true"
-                className="absolute -right-20 -top-20 w-72 h-72 rounded-full border border-white/10 shadow-[0_0_0_40px_rgba(255,255,255,0.03),0_0_0_80px_rgba(255,255,255,0.02)]"
-              />
-              <div className="relative max-w-xl">
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-balance">
-                  Your story matters. You don’t have to carry it alone.
-                </h2>
-                <p className="mt-2 text-white/70">Take a few quiet minutes with the guided journey—no account needed.</p>
+          {/* About Bullying Section */}
+          <section
+            id="about-bullying"
+            className="bg-white rounded-3xl p-7 sm:p-10 shadow-[0_14px_34px_rgba(14,39,60,0.06)] border border-slate-100 space-y-6 scroll-mt-24"
+          >
+            <div className="space-y-2 max-w-3xl">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+                About Bullying
               </div>
-              <button
-                type="button"
-                onClick={startJourney}
-                className={`${BTN_BASE} relative px-6 py-3 bg-white text-[#0e273c] hover:bg-[#dceceb] shrink-0 focus-visible:ring-offset-[#0e273c]`}
-              >
-                Start Your Journey <ArrowRight className="w-4 h-4" />
-              </button>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0e273c]">
+                Understanding How Bullying Hurts
+              </h2>
+              <p className="text-sm sm:text-base text-[#3b5262] leading-relaxed">
+                Bullying leaves marks no one sees—scars that linger long after the noise fades. At its heart,
+                it is any repeated behavior that makes another person feel unsafe, unwanted, or small.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                [
+                  "Physical Bullying",
+                  "Hitting, pushing, tripping, or damaging someone’s personal belongings.",
+                ],
+                [
+                  "Verbal Bullying",
+                  "Name-calling, insults, teasing, or making cruel jokes at someone’s expense.",
+                ],
+                [
+                  "Social Bullying",
+                  "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others.",
+                ],
+                [
+                  "Cyberbullying",
+                  "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats.",
+                ],
+              ].map(([title, desc]) => (
+                <div key={title} className="rounded-2xl bg-[#f3f8f9] p-5 border border-[#dceceb] space-y-1.5">
+                  <div className="font-extrabold text-sm text-[#0e273c]">{title}</div>
+                  <p className="text-xs text-[#4a6070] leading-relaxed">{desc}</p>
+                </div>
+              ))}
             </div>
           </section>
         </main>
       )}
 
+      {/* DEDICATED AWARENESS VIDEO PAGE */}
+      {view === "video" && (
+        <main className="max-w-4xl mx-auto px-5 sm:px-8 py-12 space-y-7">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => navigateSection("home")}
+              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0e273c] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to Home
+            </button>
+
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+              Anti-Bullying Alliance • Awareness Film
+            </span>
+          </div>
+
+          <div className="bg-white rounded-3xl p-6 sm:p-9 shadow-[0_18px_40px_rgba(14,39,60,0.08)] border border-slate-100 space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0e273c]">
+                Understanding Bullying as a Group Behaviour
+              </h1>
+              <p className="text-sm sm:text-base text-[#3b5262] leading-relaxed">
+                Bullying rarely involves just two people—discover the 6 roles involved (Target, Ringleader,
+                Assistant, Reinforcer, Defender, and Bystander) and how we can all help stop it.
+              </p>
+            </div>
+
+            {/* Autoplay YouTube Embed Frame */}
+            <div className="relative rounded-2xl overflow-hidden bg-[#0e273c] aspect-video shadow-md">
+              <iframe
+                className="w-full h-full"
+                src="https://www.youtube.com/embed/XcPzUW2GaiY?autoplay=1&mute=1&loop=1&playlist=XcPzUW2GaiY&rel=0"
+                title="Understanding bullying as a group behaviour - Subtitled"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100">
+              <p className="text-xs sm:text-sm text-[#4a6070]">
+                Click the speaker icon inside the video player to unmute audio.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={startJourney}
+                  className="px-5 py-3 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Start Guided Journey</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateSection("wall")}
+                  className="px-5 py-3 rounded-xl border border-[#0e273c]/20 text-[#0e273c] text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  Visit Freedom Wall
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
+
       {/* FREEDOM WALL */}
       {view === "wall" && (
-        <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 space-y-8">
-          <div className={`${CARD} p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5`}>
+        <main className="max-w-5xl mx-auto px-5 sm:px-8 py-12 space-y-8">
+          <div className="bg-white rounded-3xl p-7 sm:p-9 shadow-[0_14px_34px_rgba(14,39,60,0.06)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <Eyebrow>100% Anonymous • AI-Moderated</Eyebrow>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c] mt-2">Freedom Wall</h1>
-              <p className={`mt-2 ${TEXT_MUTED}`}>
+              <div className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+                100% Anonymous • AI-Moderated
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0e273c] mt-1">Freedom Wall</h1>
+              <p className="text-sm text-[#3b5262] mt-1">
                 Share your unfiltered truth, read the real experiences of others, and break the silence.
               </p>
             </div>
-            <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} shrink-0`}>
-              <Send className="w-4 h-4" /> Share Your Truth
+            <button
+              type="button"
+              onClick={startJourney}
+              className="px-5 py-3 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white text-sm font-bold shrink-0 cursor-pointer"
+            >
+              + Share Your Truth
             </button>
           </div>
 
-          {wallLoading ? (
-            <div className="grid sm:grid-cols-2 gap-5" aria-busy="true" aria-label="Loading posts">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={`${CARD} rounded-2xl p-6 space-y-3 animate-pulse`}>
-                  <div className="h-3 rounded bg-slate-200 w-full" />
-                  <div className="h-3 rounded bg-slate-200 w-5/6" />
-                  <div className="h-3 rounded bg-slate-200 w-2/3" />
-                  <div className="h-2.5 rounded bg-slate-100 w-24 mt-4" />
+          {wallPosts.length > 0 ? (
+            <div className="grid sm:grid-cols-2 gap-5">
+              {wallPosts.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-2xl p-6 shadow-[0_10px_28px_rgba(14,39,60,0.05)] border border-slate-100 flex flex-col justify-between space-y-4"
+                >
+                  <p className="text-sm sm:text-base italic text-[#1e3545] leading-relaxed">
+                    "{item.message}"
+                  </p>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#3d7372]">
+                    • {item.persona === "changer" ? "Choosing to Be Better" : "Survivor"}
+                  </div>
                 </div>
               ))}
             </div>
-          ) : wallPosts.length > 0 ? (
-            <div className="grid sm:grid-cols-2 gap-5">
-              {wallPosts.map((item) => (
-                <figure key={item.id} className={`${CARD} rounded-2xl p-6 flex flex-col justify-between gap-5`}>
-                  <blockquote className="text-base text-[#1e3545] leading-relaxed break-words">
-                    “{item.message}”
-                  </blockquote>
-                  <figcaption>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
-                        item.persona === "changer" ? "bg-amber-50 text-amber-700" : "bg-[#dceceb] text-[#2c5e5d]"
-                      }`}
-                    >
-                      {item.persona === "changer" ? <Sprout className="w-3 h-3" /> : <HeartHandshake className="w-3 h-3" />}
-                      {item.persona === "changer" ? "Choosing to Be Better" : "Survivor"}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
           ) : (
-            <div className={`${CARD} p-10 text-center space-y-3`}>
-              <span className={`${TILE} w-12 h-12 mx-auto`}>
-                <MessageCircle className="w-6 h-6" />
-              </span>
-              <p className="font-extrabold text-[#0e273c]">No reflections posted yet</p>
-              <p className={`text-sm ${TEXT_MUTED}`}>Start your journey to share the first message.</p>
-              <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} mt-2`}>
-                Start Your Journey
-              </button>
+            <div className="bg-white rounded-2xl p-8 text-center text-sm text-[#4a6070]">
+              No reflections posted yet. Start your journey to share the first message!
             </div>
           )}
         </main>
@@ -626,112 +644,132 @@ export default function App() {
 
       {/* GUIDED JOURNEY */}
       {view === "journey" && (
-        <main className="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
-          {/* Progress */}
-          {step !== "final" && (
-            <ol aria-label="Journey progress" className="mb-6 flex items-center gap-2">
-              {["gate", "persona", "action"].map((s, i) => {
-                const order = ["gate", "persona", "action"].indexOf(step);
-                return (
-                  <li
-                    key={s}
-                    aria-current={order === i ? "step" : undefined}
-                    className={`h-1.5 flex-1 rounded-full transition-colors ${i <= order ? "bg-[#3d7372]" : "bg-[#0e273c]/10"}`}
-                  />
-                );
-              })}
-            </ol>
-          )}
-
-          {/* STEP 1: DO YOU KNOW ABOUT BULLYING? */}
+        <main className="max-w-3xl mx-auto px-5 sm:px-8 py-12">
+          {/* PAGE 1: DO YOU KNOW ABOUT BULLYING? */}
           {step === "gate" && (
             <div className="space-y-6">
-              <BackButton onClick={() => navigateSection("home")}>Home</BackButton>
+              <button
+                type="button"
+                onClick={() => navigateSection("home")}
+                className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0e273c] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> Home
+              </button>
 
-              <div className={`${CARD} p-7 sm:p-9 space-y-3`}>
-                <Eyebrow>Step 1 of 3</Eyebrow>
-                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c]">
+              <div className="bg-white rounded-3xl p-7 sm:p-9 shadow-[0_14px_34px_rgba(14,39,60,0.06)] space-y-3">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+                  SafeSpace • Page 1
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0e273c]">
                   Do you know about bullying?
                 </h1>
-                <p className={`text-base leading-relaxed ${TEXT_MUTED}`}>
-                  An interactive website designed to support people who have experienced bullying and help those who
-                  bully change their behavior.
+                <p className="text-sm sm:text-base text-[#3b5262] leading-relaxed">
+                  An interactive website designed to support people who have experienced bullying and help those
+                  who bully change their behavior.
                 </p>
               </div>
 
               {knowsBullying === null ? (
                 <div className="grid sm:grid-cols-2 gap-4">
-                  {[
-                    { value: true, title: "Yes", desc: "I know how deeply bullying can hurt." },
-                    { value: false, title: "No", desc: "Tell me more about bullying and how it affects people." },
-                  ].map((opt) => (
-                    <button
-                      key={opt.title}
-                      type="button"
-                      onClick={() => setKnowsBullying(opt.value)}
-                      className={`group flex flex-col ${CARD} rounded-2xl p-6 text-left transition hover:border-[#3d7372]/40 hover:-translate-y-0.5 cursor-pointer ${FOCUS}`}
-                    >
-                      <div className="flex w-full items-center justify-between">
-                        <span className="text-xl font-extrabold text-[#3d7372]">{opt.title}</span>
-                        <ChevronRight className="w-5 h-5 text-[#9aabb6] group-hover:text-[#3d7372]" />
-                      </div>
-                      <p className={`mt-1 text-sm ${TEXT_MUTED}`}>{opt.desc}</p>
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setKnowsBullying(true)}
+                    className="bg-white rounded-2xl p-6 text-left shadow-sm border border-slate-200/80 hover:border-[#3d7372] transition cursor-pointer"
+                  >
+                    <div className="text-xl font-extrabold text-[#3d7372] mb-1">Yes</div>
+                    <p className="text-sm text-[#4a6070]">I know how deeply bullying can hurt.</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setKnowsBullying(false)}
+                    className="bg-white rounded-2xl p-6 text-left shadow-sm border border-slate-200/80 hover:border-[#3d7372] transition cursor-pointer"
+                  >
+                    <div className="text-xl font-extrabold text-[#3d7372] mb-1">No</div>
+                    <p className="text-sm text-[#4a6070]">
+                      Tell me more about bullying and how it affects people.
+                    </p>
+                  </button>
                 </div>
               ) : (
-                <div className={`${CARD} p-7 sm:p-9 space-y-6`}>
+                <div className="bg-white rounded-3xl p-7 sm:p-9 shadow-[0_14px_34px_rgba(14,39,60,0.06)] space-y-6">
                   {knowsBullying ? (
-                    <div className="space-y-4 text-base text-[#1e3545] leading-relaxed">
+                    <div className="space-y-4 text-sm sm:text-base text-[#1e3545] leading-relaxed">
                       <p className="font-bold text-[#3d7372]">
                         Then you know how deeply it can hurt—and how lonely it can make someone feel.
                       </p>
                       <p>
-                        Maybe you’ve carried the weight of someone else’s cruelty, or maybe you’re carrying the guilt of
-                        hurting someone yourself. Whatever brought you here,{" "}
-                        <strong className="text-[#0e273c]">your feelings are valid</strong>, and you don't have to carry
-                        them alone. Let’s take the next step toward healing, understanding, and making sure no one has to
-                        go through this by themselves.
+                        Maybe you’ve carried the weight of someone else’s cruelty, or maybe you’re carrying the
+                        guilt of hurting someone yourself. Whatever brought you here,{" "}
+                        <strong className="text-[#0e273c]">your feelings are valid</strong>, and you don't have
+                        to carry them alone. Let’s take the next step toward healing, understanding, and
+                        making sure no one has to go through this by themselves.
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-4 text-base text-[#1e3545] leading-relaxed">
-                      <p className="font-bold text-[#3d7372]">That’s completely okay—none of us are born knowing everything.</p>
+                    <div className="space-y-4 text-sm sm:text-base text-[#1e3545] leading-relaxed">
+                      <p className="font-bold text-[#3d7372]">
+                        That’s completely okay—none of us are born knowing everything.
+                      </p>
                       <p>
                         Bullying is a widespread, serious issue affecting roughly{" "}
-                        <strong className="text-[#0e273c]">1 in 3 students globally</strong> (about 32% of youth aged
-                        13–15 experience bullying at school in a given month, according to UNESCO). In the Philippines,
-                        international assessments (PISA) consistently show some of the highest reported school bullying
-                        rates in the world, with roughly 1 in 3 Filipino students reporting being bullied at school.
+                        <strong className="text-[#0e273c]">1 in 3 students globally</strong> (about 32% of
+                        youth aged 13–15 experience bullying at school in a given month, according to UNESCO).
+                        In the Philippines, international assessments (PISA) consistently show some of the
+                        highest reported school bullying rates in the world, with roughly 1 in 3 Filipino
+                        students reporting being bullied at school.
                       </p>
                       <p>
-                        Bullying isn't always loud or easy to spot. At its heart, it’s any repeated behavior that makes
-                        another person feel unsafe, unwanted, or small and it can happen in a few different ways:
+                        Bullying isn't always loud or easy to spot. At its heart, it’s any repeated behavior
+                        that makes another person feel unsafe, unwanted, or small and it can happen in a few
+                        different ways:
                       </p>
-                      <div className="grid sm:grid-cols-2 gap-3 pt-1">
-                        {BULLYING_TYPES.map(({ title, desc, icon: Icon }) => (
-                          <div key={title} className="flex gap-3 rounded-2xl bg-[#f3f8f9] p-4 border border-[#dceceb]">
-                            <Icon className="w-5 h-5 shrink-0 text-[#3d7372] mt-0.5" />
-                            <div>
-                              <div className="font-bold text-[#0e273c] text-sm">{title}</div>
-                              <div className={`text-sm mt-0.5 ${TEXT_MUTED}`}>{desc}</div>
-                            </div>
+                      <div className="grid sm:grid-cols-2 gap-3.5 pt-2">
+                        {[
+                          [
+                            "Physical Bullying",
+                            "Hitting, pushing, tripping, or damaging someone’s personal belongings.",
+                          ],
+                          [
+                            "Verbal Bullying",
+                            "Name-calling, insults, teasing, or making cruel jokes at someone’s expense.",
+                          ],
+                          [
+                            "Social Bullying",
+                            "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others.",
+                          ],
+                          [
+                            "Cyberbullying",
+                            "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats, often lingering long after the screen turns off.",
+                          ],
+                        ].map(([title, desc]) => (
+                          <div key={title} className="rounded-2xl bg-[#f3f8f9] p-4 border border-[#dceceb]">
+                            <div className="font-bold text-[#0e273c] text-sm">{title}</div>
+                            <div className="text-xs text-[#4a6070] mt-1">{desc}</div>
                           </div>
                         ))}
                       </div>
-                      <p className={`text-sm pt-1 ${TEXT_MUTED}`}>
-                        Take a moment to explore how these affect real people because understanding is the first step
-                        toward caring.
+                      <p className="text-xs sm:text-sm text-[#4a6070] pt-1">
+                        Take a moment to explore how these affect real people because understanding is the
+                        first step toward caring.
                       </p>
                     </div>
                   )}
 
-                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-                    <button type="button" onClick={() => setKnowsBullying(null)} className={BTN_SECONDARY}>
-                      <ArrowLeft className="w-4 h-4" /> Back
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setKnowsBullying(null)}
+                      className="px-4 py-3 rounded-xl border border-slate-200 text-xs font-bold text-[#0e273c] cursor-pointer"
+                    >
+                      ← Back
                     </button>
-                    <button type="button" onClick={() => goToStep("persona")} className={`${BTN_PRIMARY} sm:flex-1`}>
-                      Continue <ArrowRight className="w-4 h-4" />
+                    <button
+                      type="button"
+                      onClick={() => setStep("persona")}
+                      className="flex-1 py-3.5 px-6 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white font-bold text-sm cursor-pointer"
+                    >
+                      Continue →
                     </button>
                   </div>
                 </div>
@@ -739,139 +777,129 @@ export default function App() {
             </div>
           )}
 
-          {/* STEP 2: WHO ARE YOU? */}
+          {/* WHO ARE YOU? */}
           {step === "persona" && (
             <div className="space-y-6">
-              <BackButton onClick={() => goToStep("gate")} />
+              <button
+                type="button"
+                onClick={() => setStep("gate")}
+                className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0e273c] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> Back
+              </button>
 
-              <div className={`${CARD} p-7 sm:p-8`}>
-                <Eyebrow>Step 2 of 3</Eyebrow>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0e273c]">Who are you?</h2>
-                <p className={`mt-1 ${TEXT_MUTED}`}>Choose the path that speaks to your truth.</p>
+              <div className="bg-white rounded-3xl p-7 sm:p-8 shadow-sm">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0e273c]">Who are you?</h2>
+                <p className="text-sm text-[#4a6070] mt-1">Choose the path that speaks to your truth.</p>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-5">
-                {[
-                  {
-                    key: "survivor",
-                    icon: UserCheck,
-                    title: "I’ve been bullied",
-                    desc: "Walk through ways to protect your peace, heal at your own pace, and find people who are in your corner.",
-                  },
-                  {
-                    key: "changer",
-                    icon: Sprout,
-                    title: "I am a bully",
-                    desc: "A space without shame—to understand why it happens, learn how to make things right, and choose a better way forward.",
-                  },
-                ].map(({ key, icon: Icon, title, desc }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSelectPersona(key)}
-                    className={`group flex flex-col items-start ${CARD} p-7 text-left transition hover:border-[#3d7372]/40 hover:-translate-y-0.5 cursor-pointer ${FOCUS}`}
-                  >
-                    <span className={`${TILE} w-12 h-12 rounded-2xl transition group-hover:bg-[#3d7372] group-hover:text-white`}>
-                      <Icon className="w-6 h-6" />
-                    </span>
-                    <div className="mt-5 font-extrabold text-xl text-[#0e273c]">{title}</div>
-                    <p className={`mt-2 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
-                    <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
-                      Choose this path <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
-                    </span>
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => handleSelectPersona("survivor")}
+                  className="bg-white rounded-3xl p-7 text-left shadow-sm border border-slate-200/80 hover:border-[#3d7372] transition cursor-pointer space-y-3"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-[#dceceb] text-[#2c5e5d] flex items-center justify-center">
+                    <UserCheck className="w-6 h-6" />
+                  </div>
+                  <div className="font-extrabold text-xl text-[#0e273c]">I’ve been bullied</div>
+                  <p className="text-sm text-[#4a6070] leading-relaxed">
+                    Walk through ways to protect your peace, heal at your own pace, and find people who are in
+                    your corner.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectPersona("changer")}
+                  className="bg-white rounded-3xl p-7 text-left shadow-sm border border-slate-200/80 hover:border-[#3d7372] transition cursor-pointer space-y-3"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-[#dceceb] text-[#2c5e5d] flex items-center justify-center">
+                    <HeartHandshake className="w-6 h-6" />
+                  </div>
+                  <div className="font-extrabold text-xl text-[#0e273c]">I am a bully</div>
+                  <p className="text-sm text-[#4a6070] leading-relaxed">
+                    A space without shame—to understand why it happens, learn how to make things right, and
+                    choose a better way forward.
+                  </p>
+                </button>
               </div>
             </div>
           )}
 
-          {/* STEP 3: WHAT SHOULD I DO? + FREEDOM WALL INPUT */}
+          {/* WHAT SHOULD I DO? + FREEDOM WALL INPUT */}
           {step === "action" && activeConfig && (
             <div className="space-y-6">
-              <BackButton onClick={() => goToStep("persona")} />
+              <button
+                type="button"
+                onClick={() => setStep("persona")}
+                className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0e273c] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" /> Back
+              </button>
 
-              <div className={`${CARD} p-7 sm:p-8 space-y-3`}>
-                <Eyebrow>Step 3 of 3 · {activeConfig.label}</Eyebrow>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0e273c] leading-snug text-balance">
+              <div className="bg-white rounded-3xl p-7 sm:p-8 shadow-sm space-y-3">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+                  {activeConfig.label}
+                </span>
+                <h2 className="text-2xl font-extrabold text-[#0e273c] leading-snug">
                   {activeConfig.headline}
                 </h2>
-                <p className={`text-base leading-relaxed ${TEXT_MUTED}`}>{activeConfig.intro}</p>
+                <p className="text-sm sm:text-base text-[#3b5262] leading-relaxed">{activeConfig.intro}</p>
               </div>
 
-              <section aria-labelledby="what-to-do" className="space-y-3">
-                <h3 id="what-to-do" className="px-1 text-xs font-extrabold uppercase tracking-[0.14em] text-[#3d7372]">
-                  What should I do?
+              <div className="space-y-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372] px-1">
+                  WHAT SHOULD I DO?
                 </h3>
                 {activeConfig.steps.map((item, idx) => {
                   const isOpen = openAccordion === idx;
-                  const panelId = `step-panel-${idx}`;
                   return (
-                    <div
-                      key={item.title}
-                      className={`bg-white rounded-2xl border overflow-hidden transition-colors ${
-                        isOpen ? "border-[#3d7372]/40 shadow-sm" : "border-[#0e273c]/[0.08]"
-                      }`}
-                    >
+                    <div key={item.title} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
                       <button
                         type="button"
                         onClick={() => setOpenAccordion(isOpen ? -1 : idx)}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        className={`w-full px-5 py-4 flex items-center gap-4 text-left font-bold text-[#0e273c] cursor-pointer ${FOCUS} focus-visible:ring-inset`}
+                        className="w-full px-6 py-4 flex items-center justify-between text-left font-bold text-sm sm:text-base text-[#0e273c] cursor-pointer"
                       >
-                        <span
-                          className={`grid place-items-center w-8 h-8 rounded-full text-sm font-extrabold shrink-0 transition-colors ${
-                            isOpen ? "bg-[#3d7372] text-white" : "bg-[#dceceb] text-[#2c5e5d]"
-                          }`}
-                        >
-                          {idx + 1}
+                        <span>
+                          {idx + 1}. {item.title}
                         </span>
-                        <span className="flex-1">{item.title}</span>
-                        <ChevronDown
-                          className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? "rotate-180 text-[#3d7372]" : "text-slate-400"}`}
-                        />
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4 text-[#3d7372]" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-slate-400" />
+                        )}
                       </button>
                       {isOpen && (
-                        <div id={panelId} className={`pl-[4.25rem] pr-6 pb-5 text-sm sm:text-base leading-relaxed ${TEXT_MUTED}`}>
-                          {item.desc}
-                        </div>
+                        <div className="px-6 pb-5 text-sm text-[#4a6070] leading-relaxed">{item.desc}</div>
                       )}
                     </div>
                   );
                 })}
-              </section>
+              </div>
 
-              <form onSubmit={handleSubmitReflection} className={`${CARD} p-7 sm:p-8 space-y-5`}>
-                <Eyebrow>Freedom Wall</Eyebrow>
-                <label htmlFor="reflection" className="block text-lg font-bold text-[#0e273c] leading-snug">
+              <form
+                onSubmit={handleSubmitReflection}
+                className="bg-white rounded-3xl p-7 sm:p-8 shadow-sm space-y-5"
+              >
+                <div className="text-xs font-extrabold uppercase tracking-widest text-[#3d7372]">
+                  Freedom Wall
+                </div>
+                <label className="block text-base font-bold text-[#0e273c] leading-snug">
                   {activeConfig.promptLabel}
                 </label>
 
-                <div>
-                  <textarea
-                    id="reflection"
-                    rows={5}
-                    required
-                    maxLength={1000}
-                    value={reflection}
-                    onChange={(e) => setReflection(e.target.value)}
-                    placeholder={activeConfig.placeholder}
-                    aria-describedby="reflection-hint"
-                    className="w-full rounded-2xl bg-[#f3f8f9] border border-[#dceceb] p-4 text-base text-[#0e273c] placeholder:text-[#8a9ba7] focus:outline-none focus:bg-white focus:border-[#3d7372] focus:ring-4 focus:ring-[#3d7372]/10 resize-none transition"
-                  />
-                  <div id="reflection-hint" className={`mt-2 flex justify-between gap-4 text-xs ${TEXT_MUTED}`}>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Lock className="w-3 h-3" /> Anonymous. Please don’t include real names.
-                    </span>
-                    <span className="tabular-nums">{reflection.length}/1000</span>
-                  </div>
-                </div>
+                <textarea
+                  rows={4}
+                  required
+                  value={reflection}
+                  onChange={(e) => setReflection(e.target.value)}
+                  placeholder={activeConfig.placeholder}
+                  className="w-full rounded-2xl bg-[#f3f8f9] border border-[#dceceb] p-4 text-sm text-[#0e273c] focus:outline-none focus:border-[#3d7372] resize-none"
+                />
 
                 {errorMsg && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm"
-                  >
+                  <div className="flex items-start gap-2 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{errorMsg}</span>
                   </div>
@@ -880,13 +908,10 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={loadingAI || reflection.trim().length < 3}
-                  className={`${BTN_PRIMARY} w-full py-3.5`}
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {loadingAI ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Posting to Freedom Wall...</span>
-                    </>
+                    <span>Posting to Freedom Wall...</span>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
@@ -898,31 +923,36 @@ export default function App() {
             </div>
           )}
 
-          {/* FINAL */}
+          {/* LAST PAGE */}
           {step === "final" && aiResult && (
             <div className="space-y-6">
-              <div className={`${CARD} p-7 sm:p-8 space-y-3 border-l-4 border-l-[#3d7372]`}>
+              <div className="bg-white rounded-3xl p-7 sm:p-8 shadow-sm space-y-3">
                 <div className="flex items-center gap-2 text-[#3d7372] font-bold text-sm">
                   <CheckCircle2 className="w-5 h-5" />
                   <span>A Note For You</span>
                 </div>
-                <p className="text-lg text-[#1e3545] leading-relaxed">{aiResult.empathy_response}</p>
+                <p className="text-base sm:text-lg text-[#1e3545] leading-relaxed">
+                  {aiResult.empathy_response}
+                </p>
               </div>
 
-              <div className={`${CARD} p-8 sm:p-10 text-center space-y-4`}>
-                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0e273c] text-balance">
+              <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-sm text-center space-y-4">
+                <h3 className="text-2xl font-extrabold text-[#0e273c]">
                   Thank you for trusting us with who you really are.
                 </h3>
-                <p className={`max-w-xl mx-auto leading-relaxed ${TEXT_MUTED}`}>
+                <p className="text-sm sm:text-base text-[#3b5262] max-w-xl mx-auto leading-relaxed">
                   Opening up about your thoughts and experiences takes courage, and we’re grateful you’re here.
                   Everything you’ve shared is safe with us.
                 </p>
-                <div className="pt-3 flex flex-col sm:flex-row justify-center gap-3">
-                  <button type="button" onClick={() => navigateSection("wall")} className={BTN_PRIMARY}>
-                    <Users className="w-4 h-4" /> View Freedom Wall
-                  </button>
-                  <button type="button" onClick={() => navigateSection("home")} className={BTN_SECONDARY}>
-                    Back to Home
+
+                <div className="pt-3 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => navigateSection("wall")}
+                    className="px-6 py-3 rounded-xl bg-[#3d7372] hover:bg-[#315f5e] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Users className="w-4 h-4" />
+                    <span>View Freedom Wall</span>
                   </button>
                 </div>
               </div>
@@ -930,20 +960,6 @@ export default function App() {
           )}
         </main>
       )}
-
-      {/* Footer */}
-      <footer className="mt-auto bg-[#0e273c] text-white/70">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm">
-          <div className="flex items-center gap-2.5 text-white">
-            <Shield className="w-5 h-5 text-[#8cc5c3]" />
-            <span className="font-extrabold">SafeSpace</span>
-            <span className="text-white/50">· Stand Up. Speak Out. Heal Together.</span>
-          </div>
-          <p className="text-xs text-white/50 max-w-sm">
-            An educational support space—not a counseling or emergency service. In danger? Call 911.
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }
