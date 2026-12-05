@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const CURRENT_YEAR = new Date().getFullYear();
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: one place for repeated class strings (DRY)           */
@@ -1049,6 +1050,16 @@ export default function App() {
           <p className="text-xs text-white/50 max-w-sm">
             An educational support space—not a counseling or emergency service. In danger? Call 911.
           </p>
+        </div>
+
+        {/* Copyright bar */}
+        <div className="border-t border-white/10">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-white/45">
+            <p>
+              © {CURRENT_YEAR} <span className="font-semibold text-white/70">SafeSpace</span>. All rights reserved.
+            </p>
+            <p>Made with care for every student who needs to be heard.</p>
+          </div>
         </div>
       </footer>
     </div>
