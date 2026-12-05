@@ -34,12 +34,21 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 /* ------------------------------------------------------------------ */
 const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3d7372] focus-visible:ring-offset-2 focus-visible:ring-offset-[#eef5f7]";
-const BTN_BASE = `inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm min-h-11 transition duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
+const BTN_BASE = `ss-press inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm min-h-11 transition duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${FOCUS}`;
 const BTN_PRIMARY = `${BTN_BASE} px-6 py-3 bg-[#3d7372] text-white shadow-[0_10px_24px_-10px_rgba(61,115,114,0.8)] hover:bg-[#315f5e] active:bg-[#2a5251]`;
 const BTN_SECONDARY = `${BTN_BASE} px-6 py-3 bg-white text-[#0e273c] border border-[#0e273c]/15 hover:border-[#3d7372]/50 hover:text-[#3d7372]`;
 const CARD = "bg-white rounded-3xl border border-[#0e273c]/[0.06] shadow-[0_18px_40px_-18px_rgba(14,39,60,0.18)]";
 const TILE = "grid place-items-center rounded-xl bg-[#dceceb] text-[#2c5e5d] shrink-0";
 const TEXT_MUTED = "text-[#4a6070]";
+
+/* Enter animation for pages/steps. Reduced-motion users get an instant swap. */
+const MOTION_CSS = `
+@keyframes ss-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ss-enter { animation: ss-fade-up 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ss-enter { animation: none; }
+  .ss-press, .ss-press * { transition: none !important; transform: none !important; }
+}`;
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -77,8 +86,6 @@ const PATH_DATA = {
     headline: "Admitting that takes real honesty—and it means you’re already ready to grow.",
     intro:
       "Sometimes hurting others comes from our own pain, anger, pressure to fit in, or not realizing how deeply our words stick. A past mistake doesn't have to define who you become next. This isn't a place to shame you; it’s a space to understand why it happens, learn how to make things right, and choose a better way forward.",
-    // Previously this path showed bystander steps ("use a distraction", "refuse to be an audience").
-    // These are written for the person who did the hurting.
     steps: [
       {
         title: "Stop the behavior",
@@ -143,19 +150,27 @@ function BackButton({ onClick, children = "Back" }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-[#0e273c] hover:bg-white/70 transition cursor-pointer ${FOCUS}`}
+      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-[#0e273c] hover:bg-white/70 transition duration-150 active:scale-95 cursor-pointer ${FOCUS}`}
     >
       <ArrowLeft className="w-4 h-4" /> {children}
     </button>
   );
 }
 
-function SectionHeading({ eyebrow, title, children, center = false }) {
+function SectionHeading({ eyebrow, title, children, center = false, compact = false }) {
   return (
     <div className={`space-y-3 max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0e273c] text-balance">{title}</h2>
-      {children && <p className={`text-base sm:text-lg leading-relaxed ${TEXT_MUTED}`}>{children}</p>}
+      <h2
+        className={`font-extrabold tracking-tight text-[#0e273c] text-balance ${
+          compact ? "text-3xl leading-tight" : "text-3xl sm:text-4xl"
+        }`}
+      >
+        {title}
+      </h2>
+      {children && (
+        <p className={`leading-relaxed ${compact ? "text-base" : "text-base sm:text-lg"} ${TEXT_MUTED}`}>{children}</p>
+      )}
     </div>
   );
 }
@@ -165,8 +180,8 @@ function NavLink({ active, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={`rounded-lg px-3 py-2 transition cursor-pointer ${FOCUS} ${
+      aria-current={active ? "location" : undefined}
+      className={`ss-press rounded-lg px-3 py-2 transition duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3d7372] ${
         active ? "text-[#0e273c] bg-white/80" : "text-[#3b5262] hover:text-[#0e273c] hover:bg-white/60"
       }`}
     >
@@ -193,6 +208,7 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState("");
   const [wallPosts, setWallPosts] = useState([]);
   const [wallLoading, setWallLoading] = useState(true);
+  const [activeSection, setActiveSection] = useState("top");
 
   const fetchWall = async () => {
     try {
@@ -211,6 +227,30 @@ export default function App() {
   useEffect(() => {
     fetchWall();
   }, []);
+
+  // Scroll-spy: highlight the nav item for the section currently under the header.
+  useEffect(() => {
+    if (view !== "home") return;
+    const ids = ["our-audience", "about-bullying"];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const current = ids.filter((id) => {
+        const el = document.getElementById(id);
+        return el && el.getBoundingClientRect().top <= 140;
+      });
+      setActiveSection(current.at(-1) ?? "top");
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [view]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -303,21 +343,31 @@ export default function App() {
   const activeConfig = persona ? PATH_DATA[persona] : null;
 
   const NAV_ITEMS = [
-    { label: "Home", onClick: () => navigateSection("home"), active: view === "home" },
+    { label: "Home", onClick: () => navigateSection("home"), active: view === "home" && activeSection === "top" },
     { label: "Awareness Video", onClick: () => navigateSection("video"), active: view === "video" },
-    { label: "About Bullying", onClick: () => navigateSection("home", "about-bullying"), active: false },
-    { label: "Our Audience", onClick: () => navigateSection("home", "our-audience"), active: false },
+    {
+      label: "Our Audience",
+      onClick: () => navigateSection("home", "our-audience"),
+      active: view === "home" && activeSection === "our-audience",
+    },
+    {
+      label: "About Bullying",
+      onClick: () => navigateSection("home", "about-bullying"),
+      active: view === "home" && activeSection === "about-bullying",
+    },
   ];
 
   const HERO_PATHS = [
-    { title: "Listen", desc: "Read real stories on the Freedom Wall", icon: Ear, onClick: () => navigateSection("wall") },
-    { title: "Support", desc: "Get guided, judgment-free next steps", icon: HeartHandshake, onClick: startJourney },
-    { title: "Heal", desc: "Reflect and share at your own pace", icon: Sprout, onClick: startJourney },
+    { title: "Listen", desc: "Read stories on the Freedom Wall", icon: Ear, onClick: () => navigateSection("wall") },
+    { title: "Support", desc: "Guided, judgment-free next steps", icon: HeartHandshake, onClick: startJourney },
+    { title: "Heal", desc: "Reflect and share at your pace", icon: Sprout, onClick: startJourney },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#eef5f7] text-[#112432] font-sans antialiased">
-      {/* Safety bar: the one message that matters most on every page */}
+      <style>{MOTION_CSS}</style>
+
+      {/* Safety bar */}
       <div className="bg-[#0e273c] text-white/90 text-xs sm:text-sm py-2.5 px-4">
         <p className="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
           <Phone className="w-3.5 h-3.5 shrink-0 text-amber-300" />
@@ -395,14 +445,14 @@ export default function App() {
 
       {/* FRONT PAGE */}
       {view === "home" && (
-        <main className="flex-1">
+        <main className="ss-enter flex-1">
           {/* Hero */}
           <section className="relative overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_90%_-10%,rgba(61,115,114,0.16),transparent_60%),radial-gradient(600px_360px_at_-5%_110%,rgba(245,180,80,0.12),transparent_60%)]"
             />
-            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               {/* Left */}
               <div className="lg:col-span-7 space-y-7">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-[#3d7372]/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#3d7372]">
@@ -432,8 +482,8 @@ export default function App() {
                     <span>Start Your Journey</span>
                     <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
                   </button>
-                  <button type="button" onClick={() => navigateSection("video")} className={BTN_SECONDARY}>
-                    <PlayCircle className="w-4 h-4 text-[#3d7372]" />
+                  <button type="button" onClick={() => navigateSection("video")} className={`${BTN_SECONDARY} group`}>
+                    <PlayCircle className="w-4 h-4 text-[#3d7372] transition-transform duration-200 group-hover:scale-110" />
                     <span>Watch Awareness Video</span>
                   </button>
                 </div>
@@ -450,7 +500,7 @@ export default function App() {
 
               {/* Right: actionable path card */}
               <aside aria-labelledby="hero-card-title" className="lg:col-span-5">
-                <div className={`${CARD} p-6 sm:p-8`}>
+                <div className={`${CARD} p-6 sm:p-7`}>
                   <Eyebrow className="text-[#7a8d9a]">Start where you are</Eyebrow>
                   <h2
                     id="hero-card-title"
@@ -459,13 +509,13 @@ export default function App() {
                     Everyone deserves to feel safe, respected, and heard.
                   </h2>
 
-                  <div className="mt-6 space-y-2.5">
+                  <div className="mt-5 space-y-2">
                     {HERO_PATHS.map(({ title, desc, icon: Icon, onClick }) => (
                       <button
                         key={title}
                         type="button"
                         onClick={onClick}
-                        className={`group w-full flex items-center gap-4 rounded-2xl border border-transparent bg-[#f3f8f9] px-4 py-3.5 text-left transition hover:bg-white hover:border-[#3d7372]/25 hover:shadow-sm cursor-pointer ${FOCUS}`}
+                        className={`group w-full flex items-center gap-4 rounded-2xl border border-transparent bg-[#f3f8f9] px-4 py-3 text-left transition ss-press duration-200 ease-out hover:bg-white hover:border-[#3d7372]/25 hover:shadow-sm active:scale-[0.98] cursor-pointer ${FOCUS}`}
                       >
                         <span className={`${TILE} w-11 h-11 transition group-hover:bg-[#3d7372] group-hover:text-white`}>
                           <Icon className="w-5 h-5" />
@@ -479,7 +529,7 @@ export default function App() {
                     ))}
                   </div>
 
-                  <p className={`mt-6 pt-5 border-t border-[#0e273c]/[0.07] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
+                  <p className={`mt-5 pt-4 border-t border-[#0e273c]/[0.07] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
                     <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3d7372]" />
                     No sign-up. Posts are anonymous and checked by AI before they appear.
                   </p>
@@ -501,12 +551,12 @@ export default function App() {
                     key={title}
                     type="button"
                     onClick={startJourney}
-                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.08] bg-[#f7fafb] p-6 text-left transition hover:bg-white hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/30 cursor-pointer ${FOCUS}`}
+                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.08] bg-[#f7fafb] p-6 text-left transition hover:bg-white ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/30 cursor-pointer ${FOCUS}`}
                   >
                     <span className={`${TILE} w-12 h-12`}>
                       <Icon className="w-6 h-6" />
                     </span>
-                    <h3 className="mt-5 font-extrabold text-base leading-snug text-[#0e273c]">{title}</h3>
+                    <h3 className="mt-5 font-extrabold text-base leading-snug text-[#0e273c] lg:min-h-[2.75rem]">{title}</h3>
                     <p className={`mt-1 text-sm ${TEXT_MUTED}`}>{subtitle}</p>
                     <span className="mt-auto pt-4 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
                       Get started <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
@@ -520,13 +570,13 @@ export default function App() {
           {/* About Bullying */}
           <section id="about-bullying" className="max-w-6xl mx-auto px-5 sm:px-8 py-20 scroll-mt-20">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-              <div className="lg:col-span-4 lg:sticky lg:top-28">
-                <SectionHeading eyebrow="About Bullying" title="Understanding How Bullying Hurts">
+              <div className="lg:col-span-5 lg:sticky lg:top-28">
+                <SectionHeading eyebrow="About Bullying" title="Understanding How Bullying Hurts" compact>
                   Bullying leaves marks no one sees—scars that linger long after the noise fades. At its heart, it is
                   any repeated behavior that makes another person feel unsafe, unwanted, or small.
                 </SectionHeading>
               </div>
-              <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
                 {BULLYING_TYPES.map(({ title, desc, icon: Icon }) => (
                   <article key={title} className={`${CARD} rounded-2xl p-6`}>
                     <span className={`${TILE} w-10 h-10`}>
@@ -547,7 +597,7 @@ export default function App() {
                 aria-hidden="true"
                 className="absolute -right-20 -top-20 w-72 h-72 rounded-full border border-white/10 shadow-[0_0_0_40px_rgba(255,255,255,0.03),0_0_0_80px_rgba(255,255,255,0.02)]"
               />
-              <div className="relative max-w-xl">
+              <div className="relative max-w-2xl">
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-balance">
                   Your story matters. You don’t have to carry it alone.
                 </h2>
@@ -565,9 +615,9 @@ export default function App() {
         </main>
       )}
 
-      {/* DEDICATED AWARENESS VIDEO PAGE */}
+      {/* AWARENESS VIDEO */}
       {view === "video" && (
-        <main className="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 space-y-6">
+        <main className="ss-enter flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 space-y-6">
           <BackButton onClick={() => navigateSection("home")}>Back to Home</BackButton>
 
           <div className={`${CARD} p-7 sm:p-9 space-y-6`}>
@@ -584,10 +634,11 @@ export default function App() {
 
             <div className="relative rounded-2xl overflow-hidden bg-[#0e273c] aspect-video shadow-md">
               <iframe
-                className="w-full h-full"
-                src="https://www.youtube.com/embed/XcPzUW2GaiY?autoplay=1&mute=1&loop=1&playlist=XcPzUW2GaiY&rel=0"
+                className="absolute inset-0 w-full h-full"
+                src="https://www.youtube-nocookie.com/embed/XcPzUW2GaiY?autoplay=1&mute=1&loop=1&playlist=XcPzUW2GaiY&rel=0"
                 title="Understanding bullying as a group behaviour - Subtitled"
                 allow="autoplay; encrypted-media; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
             </div>
@@ -597,8 +648,8 @@ export default function App() {
                 Video starts muted for browser autoplay—click the speaker icon inside the player to turn on sound.
               </p>
               <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={startJourney} className={BTN_PRIMARY}>
-                  Start Your Journey <ArrowRight className="w-4 h-4" />
+                <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} group`}>
+                  Start Your Journey <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
                 </button>
                 <button type="button" onClick={() => navigateSection("wall")} className={BTN_SECONDARY}>
                   Freedom Wall
@@ -611,7 +662,7 @@ export default function App() {
 
       {/* FREEDOM WALL */}
       {view === "wall" && (
-        <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 space-y-8">
+        <main className="ss-enter flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 space-y-8">
           <div className={`${CARD} p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5`}>
             <div>
               <Eyebrow>100% Anonymous • AI-Moderated</Eyebrow>
@@ -673,7 +724,7 @@ export default function App() {
 
       {/* GUIDED JOURNEY */}
       {view === "journey" && (
-        <main className="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
+        <main className="ss-enter flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
           {/* Progress */}
           {step !== "final" && (
             <ol aria-label="Journey progress" className="mb-6 flex items-center gap-2">
@@ -692,7 +743,7 @@ export default function App() {
 
           {/* STEP 1: DO YOU KNOW ABOUT BULLYING? */}
           {step === "gate" && (
-            <div className="space-y-6">
+            <div className="ss-enter space-y-6">
               <BackButton onClick={() => navigateSection("home")}>Home</BackButton>
 
               <div className={`${CARD} p-7 sm:p-9 space-y-3`}>
@@ -707,7 +758,7 @@ export default function App() {
               </div>
 
               {knowsBullying === null ? (
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="ss-enter grid sm:grid-cols-2 gap-4">
                   {[
                     { value: true, title: "Yes", desc: "I know how deeply bullying can hurt." },
                     { value: false, title: "No", desc: "Tell me more about bullying and how it affects people." },
@@ -716,7 +767,7 @@ export default function App() {
                       key={opt.title}
                       type="button"
                       onClick={() => setKnowsBullying(opt.value)}
-                      className={`group flex flex-col ${CARD} rounded-2xl p-6 text-left transition hover:border-[#3d7372]/40 hover:-translate-y-0.5 cursor-pointer ${FOCUS}`}
+                      className={`group flex flex-col ${CARD} rounded-2xl p-6 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
                     >
                       <div className="flex w-full items-center justify-between">
                         <span className="text-xl font-extrabold text-[#3d7372]">{opt.title}</span>
@@ -727,7 +778,7 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className={`${CARD} p-7 sm:p-9 space-y-6`}>
+                <div className={`ss-enter ${CARD} p-7 sm:p-9 space-y-6`}>
                   {knowsBullying ? (
                     <div className="space-y-4 text-base text-[#1e3545] leading-relaxed">
                       <p className="font-bold text-[#3d7372]">
@@ -788,7 +839,7 @@ export default function App() {
 
           {/* STEP 2: WHO ARE YOU? */}
           {step === "persona" && (
-            <div className="space-y-6">
+            <div className="ss-enter space-y-6">
               <BackButton onClick={() => goToStep("gate")} />
 
               <div className={`${CARD} p-7 sm:p-8`}>
@@ -816,7 +867,7 @@ export default function App() {
                     key={key}
                     type="button"
                     onClick={() => handleSelectPersona(key)}
-                    className={`group flex flex-col items-start ${CARD} p-7 text-left transition hover:border-[#3d7372]/40 hover:-translate-y-0.5 cursor-pointer ${FOCUS}`}
+                    className={`group flex flex-col items-start ${CARD} p-7 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
                   >
                     <span className={`${TILE} w-12 h-12 rounded-2xl transition group-hover:bg-[#3d7372] group-hover:text-white`}>
                       <Icon className="w-6 h-6" />
@@ -834,7 +885,7 @@ export default function App() {
 
           {/* STEP 3: WHAT SHOULD I DO? + FREEDOM WALL INPUT */}
           {step === "action" && activeConfig && (
-            <div className="space-y-6">
+            <div className="ss-enter space-y-6">
               <BackButton onClick={() => goToStep("persona")} />
 
               <div className={`${CARD} p-7 sm:p-8 space-y-3`}>
@@ -864,7 +915,7 @@ export default function App() {
                         onClick={() => setOpenAccordion(isOpen ? -1 : idx)}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
-                        className={`w-full px-5 py-4 flex items-center gap-4 text-left font-bold text-[#0e273c] cursor-pointer ${FOCUS} focus-visible:ring-inset`}
+                        className={`w-full px-5 py-4 flex items-center gap-4 text-left font-bold text-[#0e273c] transition-colors hover:bg-[#f7fafb] active:bg-[#eef5f7] cursor-pointer ${FOCUS} focus-visible:ring-inset`}
                       >
                         <span
                           className={`grid place-items-center w-8 h-8 rounded-full text-sm font-extrabold shrink-0 transition-colors ${
@@ -875,14 +926,23 @@ export default function App() {
                         </span>
                         <span className="flex-1">{item.title}</span>
                         <ChevronDown
-                          className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? "rotate-180 text-[#3d7372]" : "text-slate-400"}`}
+                          className={`w-5 h-5 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 text-[#3d7372]" : "text-slate-400"}`}
                         />
                       </button>
-                      {isOpen && (
-                        <div id={panelId} className={`pl-[4.25rem] pr-6 pb-5 text-sm sm:text-base leading-relaxed ${TEXT_MUTED}`}>
-                          {item.desc}
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-hidden={!isOpen}
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className={`pl-[4.25rem] pr-6 pb-5 text-sm sm:text-base leading-relaxed ${TEXT_MUTED}`}>
+                            {item.desc}
+                          </p>
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}
@@ -947,7 +1007,7 @@ export default function App() {
 
           {/* FINAL */}
           {step === "final" && aiResult && (
-            <div className="space-y-6">
+            <div className="ss-enter space-y-6">
               <div className={`${CARD} p-7 sm:p-8 space-y-3 border-l-4 border-l-[#3d7372]`}>
                 <div className="flex items-center gap-2 text-[#3d7372] font-bold text-sm">
                   <CheckCircle2 className="w-5 h-5" />
