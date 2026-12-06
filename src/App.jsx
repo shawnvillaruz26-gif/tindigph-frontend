@@ -91,6 +91,34 @@ const PATH_DATA = {
     placeholder: "Share your unfiltered truth on our Freedom Wall...",
     prompts: ["Today I felt…", "I wish someone knew…", "Something that helped me was…"],
   },
+  bystander: {
+    label: "I witnessed bullying",
+    headline: "Noticing what happened—and wanting to help—already sets you apart.",
+    intro:
+      "Witnessing bullying can leave you frozen, unsure what to say, or worried about becoming the next target. You don’t have to put yourself in danger to make a real difference. Small, safe actions from an ally remind the person being targeted that they aren’t invisible—and take away the crowd that bullying feeds on.",
+    steps: [
+      {
+        title: "Use a safe, low-risk distraction",
+        desc: "You don’t need to confront anyone aggressively. Walk up to the person being targeted and change the moment—ask about class, borrow a pen, or invite them to walk with you.",
+      },
+      {
+        title: "Refuse to be an audience",
+        desc: "Bullying thrives on attention. Don’t laugh, record, forward screenshots, or stay to watch—walking away or changing the subject removes the reward.",
+      },
+      {
+        title: "Check in privately afterward",
+        desc: "Even if you froze in the moment, sending a message later like \"Hey, I saw what happened earlier. That wasn’t okay, and I’m here if you want company\" reminds them they aren’t alone.",
+      },
+      {
+        title: "Report it to a trusted adult",
+        desc: "Let a guidance counselor, teacher, or moderator know what you witnessed—especially if someone is being threatened or repeatedly targeted.",
+      },
+    ],
+    promptLabel:
+      "What did you witness, and how do you want to show up as a safe ally next time?",
+    placeholder: "Share your reflection on our Freedom Wall...",
+    prompts: ["When I saw it happen, I felt…", "A safe way I can help is…", "I want others to know…"],
+  },
   changer: {
     label: "I am a bully",
     headline: "Admitting that takes real honesty—and it means you’re already ready to grow.",
@@ -166,6 +194,7 @@ const JOURNEY_STEPS = [
 const WALL_FILTERS = [
   { key: "all", label: "All stories" },
   { key: "survivor", label: "Survivors" },
+  { key: "bystander", label: "Upstanders" },
   { key: "changer", label: "Choosing to Be Better" },
 ];
 
@@ -413,13 +442,12 @@ export default function App() {
 
   const wallCounts = {
     all: wallPosts.length,
-    survivor: wallPosts.filter((p) => p.persona !== "changer").length,
+    survivor: wallPosts.filter((p) => p.persona === "survivor").length,
+    bystander: wallPosts.filter((p) => p.persona === "bystander").length,
     changer: wallPosts.filter((p) => p.persona === "changer").length,
   };
   const visiblePosts =
-    wallFilter === "all"
-      ? wallPosts
-      : wallPosts.filter((p) => (wallFilter === "changer" ? p.persona === "changer" : p.persona !== "changer"));
+    wallFilter === "all" ? wallPosts : wallPosts.filter((p) => p.persona === wallFilter);
 
   const NAV_ITEMS = [
     { label: "Home", onClick: () => navigateSection("home"), active: view === "home" && activeSection === "top" },
@@ -879,29 +907,47 @@ export default function App() {
                 </p>
               ) : (
                 <div className="columns-1 sm:columns-2 lg:columns-3 gap-5">
-                  {visiblePosts.map((item) => (
-                    <figure
-                      key={item.id}
-                      className={`ss-enter ${CARD} rounded-2xl p-6 mb-5 break-inside-avoid flex flex-col gap-5 transition hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.28)]`}
-                    >
-                      <span aria-hidden="true" className="text-4xl leading-none font-serif text-[#3d7372]/30 -mb-4">
-                        “
-                      </span>
-                      <blockquote className="text-base text-[#1e3545] leading-relaxed break-words whitespace-pre-line">
-                        {item.message}
-                      </blockquote>
-                      <figcaption>
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
-                            item.persona === "changer" ? "bg-amber-50 text-amber-700" : "bg-[#dceceb] text-[#2c5e5d]"
-                          }`}
-                        >
-                          {item.persona === "changer" ? <Sprout className="w-3 h-3" /> : <HeartHandshake className="w-3 h-3" />}
-                          {item.persona === "changer" ? "Choosing to Be Better" : "Survivor"}
+                  {visiblePosts.map((item) => {
+                    const isChanger = item.persona === "changer";
+                    const isBystander = item.persona === "bystander";
+                    return (
+                      <figure
+                        key={item.id}
+                        className={`ss-enter ${CARD} rounded-2xl p-6 mb-5 break-inside-avoid flex flex-col gap-5 transition hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.28)]`}
+                      >
+                        <span aria-hidden="true" className="text-4xl leading-none font-serif text-[#3d7372]/30 -mb-4">
+                          “
                         </span>
-                      </figcaption>
-                    </figure>
-                  ))}
+                        <blockquote className="text-base text-[#1e3545] leading-relaxed break-words whitespace-pre-line">
+                          {item.message}
+                        </blockquote>
+                        <figcaption>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider ${
+                              isChanger
+                                ? "bg-amber-50 text-amber-700"
+                                : isBystander
+                                ? "bg-sky-50 text-sky-700"
+                                : "bg-[#dceceb] text-[#2c5e5d]"
+                            }`}
+                          >
+                            {isChanger ? (
+                              <Sprout className="w-3 h-3" />
+                            ) : isBystander ? (
+                              <Users className="w-3 h-3" />
+                            ) : (
+                              <HeartHandshake className="w-3 h-3" />
+                            )}
+                            {isChanger
+                              ? "Choosing to Be Better"
+                              : isBystander
+                              ? "Upstander Ally"
+                              : "Survivor"}
+                          </span>
+                        </figcaption>
+                      </figure>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1057,33 +1103,39 @@ export default function App() {
                 <p className={`mt-1 ${TEXT_MUTED}`}>Choose the path that speaks to your truth.</p>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-5">
+              <div className="grid sm:grid-cols-3 gap-4">
                 {[
                   {
                     key: "survivor",
                     icon: UserCheck,
                     title: "I’ve been bullied",
-                    desc: "Walk through ways to protect your peace, heal at your own pace, and find people who are in your corner.",
+                    desc: "Protect your peace, heal at your own pace, and find people who are in your corner.",
+                  },
+                  {
+                    key: "bystander",
+                    icon: Users,
+                    title: "I witnessed bullying",
+                    desc: "Learn safe, low-risk ways to stand with someone without putting yourself in harm’s way.",
                   },
                   {
                     key: "changer",
                     icon: Sprout,
                     title: "I am a bully",
-                    desc: "A space without shame—to understand why it happens, learn how to make things right, and choose a better way forward.",
+                    desc: "A space without shame—understand why it happens, make things right, and choose a better path.",
                   },
                 ].map(({ key, icon: Icon, title, desc }) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => handleSelectPersona(key)}
-                    className={`group flex flex-col items-start ${CARD} p-7 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
+                    className={`group flex flex-col items-start ${CARD} p-6 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
                   >
                     <span className={`${TILE} w-12 h-12 rounded-2xl transition group-hover:bg-[#3d7372] group-hover:text-white`}>
                       <Icon className="w-6 h-6" />
                     </span>
-                    <div className="mt-5 font-extrabold text-xl text-[#0e273c]">{title}</div>
+                    <div className="mt-5 font-extrabold text-lg text-[#0e273c]">{title}</div>
                     <p className={`mt-2 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
-                    <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
+                    <span className="mt-auto pt-5 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
                       Choose this path <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
                     </span>
                   </button>
