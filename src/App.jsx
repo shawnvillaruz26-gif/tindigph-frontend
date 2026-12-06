@@ -32,6 +32,7 @@ import {
   RefreshCw,
   Sparkles,
   Languages,
+  ExternalLink,
 } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -51,20 +52,51 @@ const CARD = "bg-white rounded-3xl border border-[#0e273c]/[0.09] shadow-[0_18px
 const TILE = "grid place-items-center rounded-xl bg-[#dceceb] text-[#2c5e5d] shrink-0";
 const TEXT_MUTED = "text-[#4a6070]";
 
+const BULLYING_TYPE_THEMES = {
+  physical: {
+    tile: "bg-[#dceceb] text-[#2c5e5d] group-hover:bg-[#3d7372] group-hover:text-white",
+    cardHover:
+      "hover:-translate-y-1 hover:border-[#3d7372]/45 hover:bg-gradient-to-b hover:from-white hover:to-[#f1f8f8] hover:shadow-[0_24px_46px_-18px_rgba(44,94,93,0.28)]",
+    action: "text-[#2c5e5d] group-hover:text-[#1f4746]",
+    pill: "bg-[#eef6f6] text-[#2c5e5d] group-hover:bg-[#dceceb]",
+  },
+  verbal: {
+    tile: "bg-teal-100 text-teal-800 group-hover:bg-teal-700 group-hover:text-white",
+    cardHover:
+      "hover:-translate-y-1 hover:border-teal-500/45 hover:bg-gradient-to-b hover:from-white hover:to-teal-50/45 hover:shadow-[0_24px_46px_-18px_rgba(15,118,110,0.25)]",
+    action: "text-teal-700 group-hover:text-teal-900",
+    pill: "bg-teal-50 text-teal-800 group-hover:bg-teal-100",
+  },
+  social: {
+    tile: "bg-sky-100 text-sky-800 group-hover:bg-sky-700 group-hover:text-white",
+    cardHover:
+      "hover:-translate-y-1 hover:border-sky-400/50 hover:bg-gradient-to-b hover:from-white hover:to-sky-50/45 hover:shadow-[0_24px_46px_-18px_rgba(3,105,161,0.24)]",
+    action: "text-sky-700 group-hover:text-sky-900",
+    pill: "bg-sky-50 text-sky-800 group-hover:bg-sky-100",
+  },
+  cyber: {
+    tile: "bg-amber-100 text-amber-800 group-hover:bg-amber-600 group-hover:text-white",
+    cardHover:
+      "hover:-translate-y-1 hover:border-amber-400/55 hover:bg-gradient-to-b hover:from-white hover:to-amber-50/45 hover:shadow-[0_24px_46px_-18px_rgba(180,83,9,0.24)]",
+    action: "text-amber-700 group-hover:text-amber-900",
+    pill: "bg-amber-50 text-amber-800 group-hover:bg-amber-100",
+  },
+};
+
 const PERSONA_THEME = {
   survivor: {
     tile: "bg-[#dceceb] text-[#2c5e5d] group-hover:bg-[#3d7372] group-hover:text-white",
-    cardHover: "hover:border-[#3d7372]/45",
+    cardHover: "hover:border-[#3d7372]/45 hover:-translate-y-0.5 hover:shadow-[0_22px_42px_-18px_rgba(44,94,93,0.26)]",
     accentText: "text-[#2c5e5d]",
   },
   bystander: {
     tile: "bg-sky-100 text-sky-700 group-hover:bg-sky-600 group-hover:text-white",
-    cardHover: "hover:border-sky-400/50",
+    cardHover: "hover:border-sky-400/50 hover:-translate-y-0.5 hover:shadow-[0_22px_42px_-18px_rgba(3,105,161,0.24)]",
     accentText: "text-sky-700",
   },
   changer: {
     tile: "bg-amber-100 text-amber-700 group-hover:bg-amber-600 group-hover:text-white",
-    cardHover: "hover:border-amber-400/50",
+    cardHover: "hover:border-amber-400/50 hover:-translate-y-0.5 hover:shadow-[0_22px_42px_-18px_rgba(180,83,9,0.24)]",
     accentText: "text-amber-700",
   },
 };
@@ -143,11 +175,43 @@ const I18N = {
       title: "Understanding How Bullying Hurts",
       subtitle:
         "Bullying leaves marks no one sees—scars that linger long after the noise fades. At its heart, it is any repeated behavior that makes another person feel unsafe, unwanted, or small.",
+      watchVideo: "Watch video",
+      modalNote: "If the embedded player is blocked on YouTube, open the video directly in a new tab.",
+      openOnYoutube: "Watch on YouTube",
+      closeModal: "Close video",
       types: [
-        { title: "Physical Bullying", icon: Hand, desc: "Hitting, pushing, tripping, or damaging someone’s personal belongings." },
-        { title: "Verbal Bullying", icon: MessageCircle, desc: "Name-calling, insults, teasing, or making cruel jokes at someone’s expense." },
-        { title: "Social Bullying", icon: UserMinus, desc: "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others." },
-        { title: "Cyberbullying", icon: Smartphone, desc: "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats." },
+        {
+          key: "physical",
+          title: "Physical Bullying",
+          icon: Hand,
+          desc: "Hitting, pushing, tripping, or damaging someone’s personal belongings.",
+          videoId: "kwa-lgeMxFk",
+          watchUrl: "https://www.youtube.com/watch?v=kwa-lgeMxFk",
+        },
+        {
+          key: "verbal",
+          title: "Verbal Bullying",
+          icon: MessageCircle,
+          desc: "Name-calling, insults, teasing, or making cruel jokes at someone’s expense.",
+          videoId: "f-g-GuP748k",
+          watchUrl: "https://www.youtube.com/watch?v=f-g-GuP748k",
+        },
+        {
+          key: "social",
+          title: "Social Bullying",
+          icon: UserMinus,
+          desc: "Leaving someone out on purpose, spreading rumors, or embarrassing them in front of others.",
+          videoId: "9U8EIqOq_y4",
+          watchUrl: "https://www.youtube.com/watch?v=9U8EIqOq_y4",
+        },
+        {
+          key: "cyber",
+          title: "Cyberbullying",
+          icon: Smartphone,
+          desc: "Sending hurtful messages, posting embarrassing photos, or leaving mean comments online and in group chats.",
+          videoId: "vtfMzmkYp9E",
+          watchUrl: "https://www.youtube.com/watch?v=vtfMzmkYp9E",
+        },
       ],
     },
     closing: {
@@ -435,11 +499,43 @@ const I18N = {
       title: "Pag-unawa Kung Paano Nakakasakit ang Bullying",
       subtitle:
         "Nag-iiwan ang bullying ng mga sugat na hindi nakikita—mga peklat na nananatili kahit tapos na ang ingay. Sa kaibuturan nito, ito ay anumang paulit-ulit na gawain na nagpaparamdam sa iba na sila ay hindi ligtas, hindi tanggap, o maliit.",
+      watchVideo: "Manood ng video",
+      modalNote: "Kung naka-block ang embed player sa YouTube, buksan ang video sa bagong tab.",
+      openOnYoutube: "Buksan sa YouTube",
+      closeModal: "Isara ang video",
       types: [
-        { title: "Pisikal na Bullying", icon: Hand, desc: "Pananakit, pagtulak, pagpatid, o pagsira sa personal na gamit ng iba." },
-        { title: "Berbal na Bullying", icon: MessageCircle, desc: "Pang-aasar, panlalait, pagbabansag, o masasakit na biro laban sa isang tao." },
-        { title: "Sosyal na Bullying", icon: UserMinus, desc: "Sadyang pag-iwan o pagbubukod, pagkakalat ng tsismis, o pamamahiya sa harap ng iba." },
-        { title: "Cyberbullying", icon: Smartphone, desc: "Pagpapadala ng masasakit na mensahe, pag-post ng nakakahiyang larawan, o masasakit na komento online at sa group chat." },
+        {
+          key: "physical",
+          title: "Pisikal na Bullying",
+          icon: Hand,
+          desc: "Pananakit, pagtulak, pagpatid, o pagsira sa personal na gamit ng iba.",
+          videoId: "kwa-lgeMxFk",
+          watchUrl: "https://www.youtube.com/watch?v=kwa-lgeMxFk",
+        },
+        {
+          key: "verbal",
+          title: "Berbal na Bullying",
+          icon: MessageCircle,
+          desc: "Pang-aasar, panlalait, pagbabansag, o masasakit na biro laban sa isang tao.",
+          videoId: "f-g-GuP748k",
+          watchUrl: "https://www.youtube.com/watch?v=f-g-GuP748k",
+        },
+        {
+          key: "social",
+          title: "Sosyal na Bullying",
+          icon: UserMinus,
+          desc: "Sadyang pag-iwan o pagbubukod, pagkakalat ng tsismis, o pamamahiya sa harap ng iba.",
+          videoId: "9U8EIqOq_y4",
+          watchUrl: "https://www.youtube.com/watch?v=9U8EIqOq_y4",
+        },
+        {
+          key: "cyber",
+          title: "Cyberbullying",
+          icon: Smartphone,
+          desc: "Pagpapadala ng masasakit na mensahe, pag-post ng nakakahiyang larawan, o masasakit na komento online at sa group chat.",
+          videoId: "vtfMzmkYp9E",
+          watchUrl: "https://www.youtube.com/watch?v=vtfMzmkYp9E",
+        },
       ],
     },
     closing: {
@@ -646,7 +742,7 @@ const I18N = {
         noteTitle: "Isang Mensahe Para sa Iyo",
         principleLabel: "Prinsipyo ng pagninilay:",
         hotlineTitle: "Kailangan mo ba ng makakausap ngayon?",
-        hotlinePart1: "Tumawag sa NCMH Crisis Hotline sa",
+        hotlinePart1: "Tumawag sa NCMH Crisis Hotline at",
         hotlinePart2: "(toll-free) o",
         hotlinePart3: "para sa emergency. Nandiyan din ang iyong school guidance counselor para sa iyo.",
         thanksTitle: "Salamat sa pagtitiwala at pagiging tapat sa sarili mo.",
@@ -779,6 +875,7 @@ export default function App() {
 
   const [view, setView] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
 
   const [step, setStep] = useState("gate");
   const [knowsBullying, setKnowsBullying] = useState(null);
@@ -860,11 +957,16 @@ export default function App() {
   }, [view]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e) => e.key === "Escape" && setMobileOpen(false);
+    if (!mobileOpen && !activeVideo) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        setActiveVideo(null);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
+  }, [mobileOpen, activeVideo]);
 
   const startJourney = () => {
     setView("journey");
@@ -1085,7 +1187,7 @@ export default function App() {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_90%_-10%,rgba(61,115,114,0.16),transparent_60%),radial-gradient(600px_360px_at_-5%_110%,rgba(245,180,80,0.12),transparent_60%)]"
             />
-            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-7">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/80 border border-[#3d7372]/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#3d7372]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#3d7372]" />
@@ -1131,7 +1233,7 @@ export default function App() {
                 </ul>
               </div>
 
-              <aside aria-labelledby="hero-card-title" className="lg:col-span-5">
+              <aside aria-labelledby="hero-card-title" className="lg:col-span-5 min-w-0">
                 <div className={`${CARD} p-6 sm:p-7`}>
                   <Eyebrow className="text-[#7a8d9a]">{t.hero.cardEyebrow}</Eyebrow>
                   <h2
@@ -1147,23 +1249,27 @@ export default function App() {
                         key={title}
                         type="button"
                         onClick={action === "wall" ? () => navigateSection("wall") : startJourney}
-                        className={`group w-full flex items-center gap-4 rounded-2xl border border-transparent bg-[#f3f8f9] px-4 py-3 text-left transition ss-press duration-200 ease-out hover:bg-white hover:border-[#3d7372]/25 hover:shadow-sm active:scale-[0.98] cursor-pointer ${FOCUS}`}
+                        className={`group w-full flex items-center gap-4 rounded-2xl border border-[#0e273c]/[0.05] bg-[#f3f8f9] px-4 py-3 text-left transition ss-press duration-200 ease-out hover:bg-white hover:border-[#3d7372]/35 hover:shadow-md hover:translate-x-0.5 active:scale-[0.98] cursor-pointer ${FOCUS}`}
                       >
-                        <span className={`${TILE} w-11 h-11 transition group-hover:bg-[#3d7372] group-hover:text-white`}>
+                        <span
+                          className={`${TILE} w-11 h-11 transition duration-200 group-hover:bg-[#3d7372] group-hover:text-white group-hover:scale-105`}
+                        >
                           <Icon className="w-5 h-5" />
                         </span>
                         <span className="flex-1 min-w-0">
-                          <span className="block font-extrabold text-[#0e273c]">{title}</span>
+                          <span className="block font-extrabold text-[#0e273c] group-hover:text-[#2c5e5d] transition-colors">
+                            {title}
+                          </span>
                           <span className={`block text-sm ${TEXT_MUTED}`}>{desc}</span>
                         </span>
-                        <ChevronRight className="w-5 h-5 text-[#9aabb6] transition group-hover:translate-x-0.5 group-hover:text-[#3d7372]" />
+                        <ChevronRight className="w-5 h-5 text-[#9aabb6] transition duration-200 group-hover:translate-x-1 group-hover:text-[#3d7372]" />
                       </button>
                     ))}
                   </div>
 
                   <p className={`mt-5 pt-4 border-t border-[#0e273c]/[0.08] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
                     <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3d7372]" />
-                    {t.hero.cardFooter}
+                    <span>{t.hero.cardFooter}</span>
                   </p>
                 </div>
               </aside>
@@ -1185,21 +1291,25 @@ export default function App() {
 
               <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
                 {t.how.steps.map(({ icon: Icon, title, desc }, i) => (
-                  <li key={title} className="relative flex gap-4 md:flex-col">
+                  <li key={title} className="group relative flex gap-4 md:flex-col rounded-2xl p-2 -m-2 transition">
                     {i < t.how.steps.length - 1 && (
                       <span
                         aria-hidden="true"
-                        className="hidden md:block absolute top-6 left-16 right-0 h-px bg-gradient-to-r from-[#3d7372]/30 to-transparent"
+                        className="hidden md:block absolute top-8 left-18 right-0 h-px bg-gradient-to-r from-[#3d7372]/30 to-transparent"
                       />
                     )}
-                    <span className={`${TILE} relative w-12 h-12 rounded-2xl`}>
+                    <span
+                      className={`${TILE} relative w-12 h-12 rounded-2xl transition duration-200 group-hover:bg-[#3d7372] group-hover:text-white group-hover:scale-105`}
+                    >
                       <Icon className="w-6 h-6" />
                       <span className="absolute -top-1.5 -right-1.5 grid place-items-center w-5 h-5 rounded-full bg-[#0e273c] text-white text-[10px] font-extrabold">
                         {i + 1}
                       </span>
                     </span>
                     <div>
-                      <h3 className="font-extrabold text-[#0e273c]">{title}</h3>
+                      <h3 className="font-extrabold text-[#0e273c] group-hover:text-[#2c5e5d] transition-colors">
+                        {title}
+                      </h3>
                       <p className={`mt-1 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
                     </div>
                   </li>
@@ -1228,17 +1338,19 @@ export default function App() {
                     key={title}
                     type="button"
                     onClick={startJourney}
-                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.09] bg-[#f7fafb] p-6 text-left transition hover:bg-white ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/35 cursor-pointer ${FOCUS}`}
+                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.09] bg-[#f7fafb] p-6 text-left transition hover:bg-white ss-press hover:-translate-y-1 active:translate-y-0 active:scale-[0.98] duration-200 ease-out hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/40 cursor-pointer ${FOCUS}`}
                   >
-                    <span className={`${TILE} w-12 h-12`}>
+                    <span
+                      className={`${TILE} w-12 h-12 transition duration-200 group-hover:bg-[#3d7372] group-hover:text-white group-hover:scale-105`}
+                    >
                       <Icon className="w-6 h-6" />
                     </span>
-                    <h3 className="mt-5 font-extrabold text-base leading-snug text-[#0e273c] lg:min-h-[2.75rem]">
+                    <h3 className="mt-5 font-extrabold text-base leading-snug text-[#0e273c] group-hover:text-[#2c5e5d] transition-colors lg:min-h-[2.75rem]">
                       {title}
                     </h3>
                     <p className={`mt-1 text-sm ${TEXT_MUTED}`}>{subtitle}</p>
                     <span className="mt-auto pt-4 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
-                      {t.audience.cta} <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
+                      {t.audience.cta} <ArrowRight className="w-3.5 h-3.5 transition duration-200 group-hover:translate-x-1" />
                     </span>
                   </button>
                 ))}
@@ -1255,15 +1367,35 @@ export default function App() {
                 </SectionHeading>
               </div>
               <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
-                {t.about.types.map(({ title, desc, icon: Icon }) => (
-                  <article key={title} className={`${CARD} rounded-2xl p-6`}>
-                    <span className={`${TILE} w-10 h-10`}>
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <h3 className="mt-4 font-extrabold text-[#0e273c]">{title}</h3>
-                    <p className={`mt-1.5 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
-                  </article>
-                ))}
+                {t.about.types.map(({ key, title, desc, icon: Icon, videoId, watchUrl }) => {
+                  const theme = BULLYING_TYPE_THEMES[key] || BULLYING_TYPE_THEMES.physical;
+                  return (
+                    <article
+                      key={title}
+                      className={`group ${CARD} rounded-2xl p-6 flex flex-col transition duration-200 ease-out ${theme.cardHover}`}
+                    >
+                      <span
+                        className={`grid place-items-center w-10 h-10 rounded-xl shrink-0 transition duration-200 group-hover:scale-105 ${theme.tile}`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <h3 className="mt-4 font-extrabold text-[#0e273c] transition-colors">{title}</h3>
+                      <p className={`mt-1.5 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
+
+                      <div className="mt-auto pt-4">
+                        <button
+                          type="button"
+                          onClick={() => setActiveVideo({ title, videoId, watchUrl })}
+                          className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition duration-150 active:scale-95 cursor-pointer ${FOCUS} ${theme.pill} ${theme.action}`}
+                        >
+                          <PlayCircle className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                          <span>{t.about.watchVideo}</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -1416,7 +1548,7 @@ export default function App() {
                     return (
                       <figure
                         key={item.id}
-                        className={`ss-enter ${CARD} rounded-2xl p-6 mb-5 break-inside-avoid flex flex-col gap-5 transition hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.28)]`}
+                        className={`ss-enter ${CARD} rounded-2xl p-6 mb-5 break-inside-avoid flex flex-col gap-5 transition hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-18px_rgba(14,39,60,0.28)]`}
                       >
                         <span aria-hidden="true" className="text-4xl leading-none font-serif text-[#3d7372]/30 -mb-4">
                           “
@@ -1525,7 +1657,7 @@ export default function App() {
                     >
                       <div className="flex w-full items-center justify-between">
                         <span className="text-xl font-extrabold text-[#3d7372]">{opt.title}</span>
-                        <ChevronRight className="w-5 h-5 text-[#9aabb6] group-hover:text-[#3d7372]" />
+                        <ChevronRight className="w-5 h-5 text-[#9aabb6] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#3d7372]" />
                       </div>
                       <p className={`mt-1 text-sm ${TEXT_MUTED}`}>{opt.desc}</p>
                     </button>
@@ -1598,10 +1730,10 @@ export default function App() {
                       key={key}
                       type="button"
                       onClick={() => handleSelectPersona(key)}
-                      className={`group flex flex-col items-start ${CARD} p-6 text-left transition ${theme.cardHover} ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
+                      className={`group flex flex-col items-start ${CARD} p-6 text-left transition ${theme.cardHover} ss-press active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
                     >
                       <span
-                        className={`grid place-items-center w-12 h-12 rounded-2xl shrink-0 transition-colors ${theme.tile}`}
+                        className={`grid place-items-center w-12 h-12 rounded-2xl shrink-0 transition duration-200 group-hover:scale-105 ${theme.tile}`}
                       >
                         <Icon className="w-6 h-6" />
                       </span>
@@ -1609,7 +1741,7 @@ export default function App() {
                       <p className={`mt-2 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
                       <span className={`mt-auto pt-5 inline-flex items-center gap-1 text-sm font-bold ${theme.accentText}`}>
                         {t.journey.step2.chooseCta}{" "}
-                        <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
+                        <ArrowRight className="w-3.5 h-3.5 transition duration-200 group-hover:translate-x-1" />
                       </span>
                     </button>
                   );
@@ -1700,7 +1832,7 @@ export default function App() {
                       key={prompt}
                       type="button"
                       onClick={() => addPrompt(prompt)}
-                      className={`ss-press rounded-full border border-[#3d7372]/25 bg-[#f3f8f9] px-3 py-1.5 text-xs font-semibold text-[#2c5e5d] transition duration-150 hover:bg-[#dceceb] active:scale-95 cursor-pointer ${FOCUS}`}
+                      className={`ss-press rounded-full border border-[#3d7372]/25 bg-[#f3f8f9] px-3 py-1.5 text-xs font-semibold text-[#2c5e5d] transition duration-150 hover:bg-[#dceceb] hover:border-[#3d7372]/50 active:scale-95 cursor-pointer ${FOCUS}`}
                     >
                       {prompt}
                     </button>
@@ -1809,6 +1941,63 @@ export default function App() {
             </div>
           )}
         </main>
+      )}
+
+      {/* Video modal for bullying types */}
+      {activeVideo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bullying-video-modal-title"
+          onClick={() => setActiveVideo(null)}
+          className="fixed inset-0 z-50 bg-[#0e273c]/70 backdrop-blur-xs p-4 sm:p-6 flex items-center justify-center"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`ss-enter ${CARD} w-full max-w-2xl p-6 sm:p-7 space-y-5`}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <Eyebrow>{t.about.eyebrow}</Eyebrow>
+                <h3 id="bullying-video-modal-title" className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0e273c]">
+                  {activeVideo.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                aria-label={t.about.closeModal}
+                className={`grid place-items-center w-10 h-10 rounded-xl text-[#0e273c] hover:bg-[#eef5f7] cursor-pointer ${FOCUS}`}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative rounded-2xl overflow-hidden bg-[#0e273c] aspect-video shadow-md">
+              <iframe
+                className="absolute inset-0 w-full h-full"
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.videoId}?rel=0`}
+                title={activeVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+
+            <div className="pt-2 border-t border-[#0e273c]/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className={`text-xs ${TEXT_MUTED}`}>{t.about.modalNote}</p>
+              <a
+                href={activeVideo.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${BTN_SECONDARY} shrink-0 text-xs`}
+              >
+                <ExternalLink className="w-4 h-4 text-[#3d7372]" />
+                <span>{t.about.openOnYoutube}</span>
+              </a>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Footer */}
