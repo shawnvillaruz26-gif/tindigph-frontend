@@ -74,16 +74,16 @@ const PATH_DATA = {
         desc: "Bullying reflects the other person's insecurity or need for control—never your worth as a human being.",
       },
       {
-        title: "Keep a private record",
-        desc: "If it’s happening online or through texts, take screenshots and save dates before blocking or muting the person. You don't have to use them today, but having proof gives you power.",
+        title: "Save evidence before blocking or muting",
+        desc: "If it’s happening online or through texts, take clear screenshots with dates, usernames, or links before blocking or muting. Having a record gives you options if you decide to report it later.",
       },
       {
         title: "Let one trusted person in",
         desc: "You don't have to tell everyone. Start with one friend, sibling, teacher, counselor, or family member and simply say, \"I'm going through a hard time and just need someone to listen.\"",
       },
       {
-        title: "Protect your digital space",
-        desc: "Turn off comments, mute group chats, or take a break from apps that drain your peace.",
+        title: "Protect your digital and physical space",
+        desc: "Turn off comments, mute group chats, take breaks from draining apps, and stay near safe people or spaces during breaks and dismissal.",
       },
     ],
     promptLabel:
@@ -96,34 +96,32 @@ const PATH_DATA = {
     headline: "Admitting that takes real honesty—and it means you’re already ready to grow.",
     intro:
       "Sometimes hurting others comes from our own pain, anger, pressure to fit in, or not realizing how deeply our words stick. A past mistake doesn't have to define who you become next. This isn't a place to shame you; it’s a space to understand why it happens, learn how to make things right, and choose a better way forward.",
-    // Previously this path showed bystander steps ("use a distraction", "refuse to be an audience").
-    // These are written for the person who did the hurting.
     steps: [
       {
-        title: "Stop the behavior",
-        desc: "Don’t repeat the words or actions that caused harm—even as a “joke.” Stopping is the first and most important step.",
+        title: "Stop the behavior immediately",
+        desc: "Don’t repeat the words, jokes, or actions that caused harm—even if others laugh or egg you on. Stopping the behavior is the clearest sign of real change.",
       },
       {
-        title: "Think about the impact",
-        desc: "Picture how the other person felt walking home, opening their phone, or entering class the next day. Impact matters more than intent.",
+        title: "Notice your triggers and think about impact",
+        desc: "Pay attention to what sets it off—anger, stress, wanting attention, or group pressure—and picture how the other person felt afterward. Impact matters more than intent.",
       },
       {
-        title: "Make a sincere apology",
-        desc: "Say what you did and that it was wrong, without excuses. Don’t demand forgiveness or expect things to go back to normal right away.",
+        title: "Make a sincere apology without excuses",
+        desc: "Own what you did plainly without saying \"it was just a joke\" or blaming them. Apologizing is about accountability, not forcing a quick fix.",
       },
       {
-        title: "Choose a better response",
-        desc: "When you feel angry, pressured, or bored, step away, breathe, and speak respectfully. Notice the moments that usually set you off.",
+        title: "Pause and choose a different response",
+        desc: "When you feel angry or pressured, step back, take a breath, and walk away from pile-ons or mean group chats before reacting.",
       },
       {
-        title: "Ask for guidance",
-        desc: "Talk with a trusted adult or school counselor about what’s behind the behavior. Asking for help is a strength, not a weakness.",
+        title: "Ask for guidance and respect boundaries",
+        desc: "Talk with a trusted adult or school counselor about what’s behind the behavior, and respect the other person’s space if they need time.",
       },
     ],
     promptLabel:
       "Now that you understand how much bullying hurts, what steps do you want to take to treat others—and yourself—with more kindness?",
     placeholder: "Share your honest reflection on our Freedom Wall...",
-    prompts: ["I realized that…", "Next time, I will…", "I want to make it right by…"],
+    prompts: ["I realized that…", "When I feel triggered, I will…", "I want to make it right by…"],
   },
 };
 
@@ -395,7 +393,9 @@ export default function App() {
       const data = await res.json();
 
       if (!data.is_safe) {
-        setErrorMsg(`SafeSpace Guardrail: ${data.safety_reason} Please rephrase without hate speech or real names.`);
+        setErrorMsg(
+          `SafeSpace Guardrail: ${data.safety_reason || "Message flagged by safety check."} Please rephrase without real names, usernames, or harmful language.`
+        );
       } else {
         setAiResult(data);
         await fetchWall();
@@ -1194,7 +1194,7 @@ export default function App() {
                   />
                   <div id="reflection-hint" className={`mt-2 flex justify-between gap-4 text-xs ${TEXT_MUTED}`}>
                     <span className="inline-flex items-center gap-1.5">
-                      <Lock className="w-3 h-3" /> Anonymous. Please don’t include real names.
+                      <Lock className="w-3 h-3" /> Anonymous. Please don’t include real names, handles, or school details.
                     </span>
                     <span className={`tabular-nums ${reflection.length > 900 ? "font-bold text-amber-700" : ""}`}>
                       {reflection.length}/1000
@@ -1242,6 +1242,11 @@ export default function App() {
                   <span>A Note For You</span>
                 </div>
                 <p className="text-lg text-[#1e3545] leading-relaxed">{aiResult.empathy_response}</p>
+                {aiResult.ethical_principle && (
+                  <p className={`pt-2 border-t border-[#0e273c]/[0.07] text-xs sm:text-sm ${TEXT_MUTED}`}>
+                    <strong className="text-[#0e273c]">Reflection principle:</strong> {aiResult.ethical_principle}
+                  </p>
+                )}
               </div>
 
               <div className={`${CARD} p-6 sm:p-7 flex flex-col sm:flex-row gap-4 sm:items-center`}>
