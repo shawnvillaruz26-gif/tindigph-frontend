@@ -47,9 +47,27 @@ const FOCUS =
 const BTN_BASE = `ss-press inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm min-h-11 transition duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${FOCUS}`;
 const BTN_PRIMARY = `${BTN_BASE} px-6 py-3 bg-[#3d7372] text-white shadow-[0_10px_24px_-10px_rgba(61,115,114,0.8)] hover:bg-[#315f5e] active:bg-[#2a5251]`;
 const BTN_SECONDARY = `${BTN_BASE} px-6 py-3 bg-white text-[#0e273c] border border-[#0e273c]/15 hover:border-[#3d7372]/50 hover:text-[#3d7372]`;
-const CARD = "bg-white rounded-3xl border border-[#0e273c]/[0.06] shadow-[0_18px_40px_-18px_rgba(14,39,60,0.18)]";
+const CARD = "bg-white rounded-3xl border border-[#0e273c]/[0.09] shadow-[0_18px_40px_-18px_rgba(14,39,60,0.18)]";
 const TILE = "grid place-items-center rounded-xl bg-[#dceceb] text-[#2c5e5d] shrink-0";
 const TEXT_MUTED = "text-[#4a6070]";
+
+const PERSONA_THEME = {
+  survivor: {
+    tile: "bg-[#dceceb] text-[#2c5e5d] group-hover:bg-[#3d7372] group-hover:text-white",
+    cardHover: "hover:border-[#3d7372]/45",
+    accentText: "text-[#2c5e5d]",
+  },
+  bystander: {
+    tile: "bg-sky-100 text-sky-700 group-hover:bg-sky-600 group-hover:text-white",
+    cardHover: "hover:border-sky-400/50",
+    accentText: "text-sky-700",
+  },
+  changer: {
+    tile: "bg-amber-100 text-amber-700 group-hover:bg-amber-600 group-hover:text-white",
+    cardHover: "hover:border-amber-400/50",
+    accentText: "text-amber-700",
+  },
+};
 
 const MOTION_CSS = `
 @keyframes ss-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -980,7 +998,7 @@ export default function App() {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-[#eef5f7]/85 backdrop-blur-md border-b border-[#0e273c]/[0.07]">
+      <header className="sticky top-0 z-30 bg-[#eef5f7]/85 backdrop-blur-md border-b border-[#0e273c]/[0.08]">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -1143,7 +1161,7 @@ export default function App() {
                     ))}
                   </div>
 
-                  <p className={`mt-5 pt-4 border-t border-[#0e273c]/[0.07] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
+                  <p className={`mt-5 pt-4 border-t border-[#0e273c]/[0.08] flex items-start gap-2 text-xs ${TEXT_MUTED}`}>
                     <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3d7372]" />
                     {t.hero.cardFooter}
                   </p>
@@ -1188,7 +1206,7 @@ export default function App() {
                 ))}
               </ol>
 
-              <div className="mt-8 pt-6 border-t border-[#0e273c]/[0.07] flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="mt-8 pt-6 border-t border-[#0e273c]/[0.08] flex flex-col sm:flex-row sm:items-center gap-3">
                 <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} group`}>
                   {t.how.cta} <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
                 </button>
@@ -1198,7 +1216,7 @@ export default function App() {
           </section>
 
           {/* Our Audience */}
-          <section id="our-audience" className="bg-white border-y border-[#0e273c]/[0.06] scroll-mt-20">
+          <section id="our-audience" className="bg-white border-y border-[#0e273c]/[0.08] scroll-mt-20">
             <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 space-y-10">
               <SectionHeading eyebrow={t.audience.eyebrow} title={t.audience.title} center>
                 {t.audience.subtitle}
@@ -1210,7 +1228,7 @@ export default function App() {
                     key={title}
                     type="button"
                     onClick={startJourney}
-                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.08] bg-[#f7fafb] p-6 text-left transition hover:bg-white ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/30 cursor-pointer ${FOCUS}`}
+                    className={`group flex flex-col items-start rounded-2xl border border-[#0e273c]/[0.09] bg-[#f7fafb] p-6 text-left transition hover:bg-white ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out hover:shadow-[0_18px_40px_-18px_rgba(14,39,60,0.25)] hover:border-[#3d7372]/35 cursor-pointer ${FOCUS}`}
                   >
                     <span className={`${TILE} w-12 h-12`}>
                       <Icon className="w-6 h-6" />
@@ -1300,7 +1318,7 @@ export default function App() {
               />
             </div>
 
-            <div className="pt-4 border-t border-[#0e273c]/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="pt-4 border-t border-[#0e273c]/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <p className={`text-sm ${TEXT_MUTED}`}>{t.videoPage.note}</p>
               <div className="flex flex-wrap gap-3">
                 <button type="button" onClick={startJourney} className={`${BTN_PRIMARY} group`}>
@@ -1372,7 +1390,7 @@ export default function App() {
                       className={`${BTN_BASE} min-h-10 px-4 rounded-full ${
                         selected
                           ? "bg-[#0e273c] text-white"
-                          : "bg-white text-[#3b5262] border border-[#0e273c]/10 hover:border-[#3d7372]/40 hover:text-[#0e273c]"
+                          : "bg-white text-[#3b5262] border border-[#0e273c]/12 hover:border-[#3d7372]/40 hover:text-[#0e273c]"
                       }`}
                     >
                       {label}
@@ -1503,7 +1521,7 @@ export default function App() {
                       key={opt.title}
                       type="button"
                       onClick={() => setKnowsBullying(opt.value)}
-                      className={`group flex flex-col ${CARD} rounded-2xl p-6 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
+                      className={`group flex flex-col ${CARD} rounded-2xl p-6 text-left transition hover:border-[#3d7372]/45 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
                     >
                       <div className="flex w-full items-center justify-between">
                         <span className="text-xl font-extrabold text-[#3d7372]">{opt.title}</span>
@@ -1573,23 +1591,29 @@ export default function App() {
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">
-                {t.journey.step2.cards.map(({ key, icon: Icon, title, desc }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSelectPersona(key)}
-                    className={`group flex flex-col items-start ${CARD} p-6 text-left transition hover:border-[#3d7372]/40 ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
-                  >
-                    <span className={`${TILE} w-12 h-12 rounded-2xl transition group-hover:bg-[#3d7372] group-hover:text-white`}>
-                      <Icon className="w-6 h-6" />
-                    </span>
-                    <div className="mt-5 font-extrabold text-lg text-[#0e273c]">{title}</div>
-                    <p className={`mt-2 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
-                    <span className="mt-auto pt-5 inline-flex items-center gap-1 text-sm font-bold text-[#3d7372]">
-                      {t.journey.step2.chooseCta} <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
-                    </span>
-                  </button>
-                ))}
+                {t.journey.step2.cards.map(({ key, icon: Icon, title, desc }) => {
+                  const theme = PERSONA_THEME[key] || PERSONA_THEME.survivor;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => handleSelectPersona(key)}
+                      className={`group flex flex-col items-start ${CARD} p-6 text-left transition ${theme.cardHover} ss-press hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] duration-200 ease-out cursor-pointer ${FOCUS}`}
+                    >
+                      <span
+                        className={`grid place-items-center w-12 h-12 rounded-2xl shrink-0 transition-colors ${theme.tile}`}
+                      >
+                        <Icon className="w-6 h-6" />
+                      </span>
+                      <div className="mt-5 font-extrabold text-lg text-[#0e273c]">{title}</div>
+                      <p className={`mt-2 text-sm leading-relaxed ${TEXT_MUTED}`}>{desc}</p>
+                      <span className={`mt-auto pt-5 inline-flex items-center gap-1 text-sm font-bold ${theme.accentText}`}>
+                        {t.journey.step2.chooseCta}{" "}
+                        <ArrowRight className="w-3.5 h-3.5 transition group-hover:translate-x-0.5" />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1620,7 +1644,7 @@ export default function App() {
                     <div
                       key={item.title}
                       className={`bg-white rounded-2xl border overflow-hidden transition-colors ${
-                        isOpen ? "border-[#3d7372]/40 shadow-sm" : "border-[#0e273c]/[0.08]"
+                        isOpen ? "border-[#3d7372]/40 shadow-sm" : "border-[#0e273c]/[0.09]"
                       }`}
                     >
                       <button
@@ -1747,7 +1771,7 @@ export default function App() {
                 </div>
                 <p className="text-lg text-[#1e3545] leading-relaxed">{aiResult.empathy_response}</p>
                 {aiResult.ethical_principle && (
-                  <p className={`pt-2 border-t border-[#0e273c]/[0.07] text-xs sm:text-sm ${TEXT_MUTED}`}>
+                  <p className={`pt-2 border-t border-[#0e273c]/[0.08] text-xs sm:text-sm ${TEXT_MUTED}`}>
                     <strong className="text-[#0e273c]">{t.journey.final.principleLabel}</strong>{" "}
                     {aiResult.ethical_principle}
                   </p>
